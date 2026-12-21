@@ -1,11 +1,11 @@
 let photos=[],books=[],activePhoto,localDict={hello:'привет',world:'мир',book:'книга',journey:'путешествие','give up':'сдаваться',never:'никогда',opportunity:'возможность',achieve:'достигать',word:'слово',home:'дом',friend:'друг',cat:'кот',dog:'собака',house:'дом',time:'время',love:'любовь',water:'вода',day:'день',work:'работа',learn:'учиться'}
 function lookup(a){let x=norm(a);return live().find(w=>norm(w.a)===x)?.b||verbs.find(w=>w.slice(0,3).some(f=>f.split('/').includes(x)))?.[3]||localDict[x]}
 async function translate(){
-let a=val('en'),out=$('#ru');if(!a)return
+let ticket=++requestId,a=val('en'),out=$('#ru');if(!a)return
 let b=lookup(a);if(b){out.value=b;return}
 if(!cfg.online){if(!confirm('Разрешить отправку выбранных слов и фраз в MyMemory для перевода? Бесплатный сервис имеет лимиты. Отключается в настройках.'))return;cfg.online=true;save()}
 out.placeholder='Перевожу…'
-try{let r=await fetch('https://api.mymemory.translated.net/get?langpair=en%7Cru&q='+encodeURIComponent(a)),data=await r.json();if(+data.responseStatus!==200||!data.responseData?.translatedText)throw Error();if(!out.value&&$('#en')?.value===a)out.value=data.responseData.translatedText}catch{out.placeholder='Перевод недоступен. Введите вручную'} }
+try{let r=await fetch('https://api.mymemory.translated.net/get?langpair=en%7Cru&q='+encodeURIComponent(a)),data=await r.json();if(+data.responseStatus!==200||!data.responseData?.translatedText)throw Error();if(ticket===requestId&&$('#ru')===out&&val('en')===a){out.value=data.responseData.translatedText;out.placeholder='Перевод'}}catch{if(ticket===requestId){out.placeholder='Перевод недоступен. Введите вручную';alert('Сервис перевода недоступен. Попробуйте ещё раз.')}} }
 function load(src,key){if(window[key])return Promise.resolve();return new Promise((ok,no)=>{let s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(Error('Не удалось загрузить библиотеку'));document.head.append(s)})}
 function filePick(accept,cb,camera=false){let f=document.createElement('input');f.type='file';f.accept=accept;if(camera)f.capture='environment';f.onchange=()=>{if(f.files.length)cb(f.files[0])};f.click()}
 function purge(){let old=photos.length;if(cfg.ttl)photos=photos.filter(p=>p.pin||now()-p.t<cfg.ttl*DAY);if(old!==photos.length){if(!photos.includes(activePhoto))activePhoto=null;mediaSave();if(P===2&&!dlg.open)scan()}}
@@ -31,5 +31,92 @@ else if(ext==='fb2')txt=body(xml(await f.text()));else if(ext==='txt')txt=await 
 if(!txt.trim())throw Error();let pages=[];while(txt.length>1600){let n=txt.lastIndexOf(' ',1600);if(n<800)n=1600;pages.push(txt.slice(0,n));txt=txt.slice(n)}pages.push(txt)
 let b={name:f.name,pos:0,pages};books.push(b);await mediaSave();if(P===3)read(b)
 }catch{alert('Не удалось извлечь текст. Проверьте формат, защиту книги и доступ к сети.');if(P===3)shelf()}}
-function read(b){function move(n){b.pos=Math.max(0,Math.min(b.pages.length-1,n));mediaSave();read(b)}
-render(row(back(),tools(btn('A−',()=>{cfg.font=Math.max(14,cfg.font-2);save();read(b)}),btn('A+',()=>{cfg.font=Math.min(36,cfg.font+2);save();read(b)}),btn('Закладка',()=>{b.mark=b.pos;mediaSave();read(b)})))+empty(esc(b.name))+(b.mark!=null?btn('К закладке · '+(b.mark+1),()=>move(b.mark)):'')+row(btn('←',()=>move(b.pos-1)),btn((b.pos+1)+' / '+b.pages.length,()=>{let n=Number(prompt('Номер страницы'));if(Number.isInteger(n)&&n>0)move(n-1)})+btn('→',()=>move(b.pos+1)))+passage(b.pages[b.pos])+cta('Далее',()=>b.pos===b.pages.length-1?shelf():move(b.pos+1)));bindText()}
+let requestId=0,utterance,player,speechId=0
+const synth=window.speechSynthesis
+synth?.getVoices()
+async function say(s){
+s=s.trim()
+if(!s)return alert('Сначала введите слово')
+const token=++speechId
+player?.pause()
+let started=false,failed=false
+async function fallback(){
+if(failed||started||token!==speechId)return
+failed=true
+synth?.cancel()
+if(!/^[a-z'-]+$/i.test(s))return alert('Для фраз нужен системный английский голос. Проверьте голоса и звук устройства.')
+if(!cfg.audioNet){if(!confirm('Системный голос не запустился. Разрешить поиск аудиозаписи слова через dictionaryapi.dev?'))return;cfg.audioNet=true;save()}
+try{
+let r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(norm(s)))
+let link=(await r.json()).flatMap(x=>x.phonetics).find(x=>x.audio?.startsWith('https://api.dictionaryapi.dev/'))?.audio
+if(!link)throw Error()
+if(token!==speechId)return
+player=new Audio(link);player.volume=1
+try{await player.play()}catch{if(confirm('Запись готова. Воспроизвести?'))await player.play()}
+}catch{if(token===speechId)alert('Запись недоступна. Проверьте интернет и английские голоса устройства.')}
+}
+if(!synth||!window.SpeechSynthesisUtterance)return fallback()
+try{
+if(synth.speaking||synth.pending)synth.cancel()
+synth.resume()
+let voices=synth.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang)),voice=voices.find(v=>v.localService&&v.lang==='en-US')||voices.find(v=>v.localService)||voices[0]
+let u=utterance=new SpeechSynthesisUtterance(s)
+if(voice)u.voice=voice
+u.lang=voice?.lang||'en-US';u.rate=.88;u.volume=1
+u.onstart=()=>{started=true}
+u.onerror=()=>{started=false;fallback()}
+synth.speak(u)
+setTimeout(fallback,3000)
+}catch{fallback()}
+}
+let currentRead=null
+function read(b){
+currentRead=b
+const sections=b.pages
+if(!Number.isInteger(b.offset))b.offset=0
+function font(delta){cfg.font=Math.min(36,Math.max(14,cfg.font+delta));save();read(b)}
+function bookmarks(){modal('Закладка',btn('Сохранить это место',()=>{b.mark=b.pos;b.markOffset=b.offset;mediaSave();dlg.close()})+(b.mark!=null?btn('Перейти к закладке',()=>{b.pos=b.mark;b.offset=b.markOffset||0;read(b)}):''))}
+render('<div class=booktop>'+back()+btn('A−',()=>font(-2))+btn('A+',()=>font(2))+btn('Закладка',bookmarks)+'</div><div class=bookname>'+esc(b.name)+'</div><div id=paper></div><div id=foot></div>','reading')
+const paper=$('#paper'),foot=$('#foot')
+let ranges=[],pageIndex=0,firstTouch
+function layout(){
+if(!paper.isConnected||!paper.clientHeight)return
+let txt=sections[b.pos],start=0
+paper.innerHTML='<article class=reader></article>'
+let test=paper.firstChild;test.style.fontSize=cfg.font+'px'
+ranges=[]
+do{
+let lo=start+1,hi=txt.length
+while(lo<hi){let mid=Math.ceil((lo+hi)/2);test.textContent=txt.slice(start,mid).trim()
+if(test.getBoundingClientRect().height>paper.clientHeight-3)hi=mid-1;else lo=mid}
+let end=lo
+if(end<txt.length&&!/\s/.test(txt[end])){let n=txt.slice(start,end).search(/\s+\S*$/);if(n>0)end=start+n}
+while(end<txt.length&&/\s/.test(txt[end]))end++
+ranges.push([start,end]);start=end
+}while(start<txt.length)
+pageIndex=b.offset===-1?ranges.length-1:Math.max(0,ranges.findIndex(([a,z])=>a<=b.offset&&b.offset<z));draw()
+}
+function draw(){
+let [a,z]=ranges[pageIndex];b.offset=a
+paper.innerHTML=passage(sections[b.pos].slice(a,z).trim())
+bindText()
+let pick=$('#pick');pick.firstChild.textContent='Выберите слово или фразу'
+foot.innerHTML=row(btn('←',()=>turn(-1)),btn((b.pos+1)+' / '+sections.length+' · '+(pageIndex+1)+' из '+ranges.length,()=>{let n=Number(prompt('Номер раздела (1–'+sections.length+')'));if(Number.isInteger(n)&&n>=1&&n<=sections.length){b.pos=n-1;b.offset=0;layout()}}),btn('→',()=>turn(1)))
+mediaSave()
+}
+function turn(delta){
+if(!ranges.length)return
+let next=pageIndex+delta
+if(next>=0&&next<ranges.length){pageIndex=next;draw();return}
+let pos=b.pos+delta
+if(pos<0||pos>=sections.length)return toast(delta>0?'Конец книги':'Начало книги')
+b.pos=pos;b.offset=delta<0?-1:0;layout()
+}
+paper.ontouchstart=e=>{firstTouch=e.touches[0]}
+paper.ontouchend=e=>{let t=e.changedTouches[0];if(firstTouch&&Math.abs(t.clientX-firstTouch.clientX)>55&&Math.abs(t.clientY-firstTouch.clientY)<50&&!getSelection().toString())turn(t.clientX<firstTouch.clientX?1:-1)}
+currentRead={turn,layout}
+layout()
+}
+window.addEventListener('keydown',e=>{if(!dlg.open&&m.classList.contains('reading')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();currentRead.turn(e.key==='ArrowRight'?1:-1)}})
+let resizeTimer
+window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(m.classList.contains('reading'))currentRead.layout()},100)})
