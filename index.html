@@ -73,6 +73,23 @@ main.reading{height:100dvh;width:min(90%,800px);max-width:none;grid-template-row
 .verbs{max-width:720px;margin:auto}.practice{margin:24px 0;padding:24px;background:var(--flat);border-radius:20px}.practice .digits{margin:18px 0}.practice svg{max-height:120px}.practice .cta{margin-bottom:0}.practice small{letter-spacing:1.5px;font-weight:600}.verbs .line{padding:18px 4px}
 @media(min-width:850px){.verbs{display:grid;max-width:960px;grid-template-columns:1fr 1fr;gap:36px 64px}.verbs>.row{grid-column:1/-1}.practice{margin:0}.verbs section+section{align-self:center}}
 @media(max-width:640px){.shelves{grid-template-columns:repeat(2,minmax(0,1fr));margin:20px 0}.volume{gap:12px;font-size:15px}.practice{padding:16px;margin:12px 0}.practice .digits svg{max-height:12dvh}.verbs .line{padding:12px 4px}.verbs .row button{font-size:13px}}
+body:has(.reading[data-tone="1"]){--paper:#fff;--ink:#131313;--sub:#585858;--flat:#eee}
+body:has(.reading[data-tone="2"]){--paper:#f6e8cb;--ink:#432e1f;--sub:#755a42;--flat:#e8d6b3}
+body:has(.reading[data-tone="3"]){--paper:#36383b;--ink:#e7e5df;--sub:#bfc3cc;--flat:#4b4c50}
+body:has(.reading[data-tone="4"]){--paper:#090909;--ink:#ddd;--sub:#aaa;--flat:#202020}
+.reading .reader{font-family:var(--face)}
+.reading .booktop{gap:4px}.reading .booktop span{flex:1;text-align:center}.reading .booktop button{min-width:40px;height:40px;font-size:16px}
+#ribbon svg{width:24px;height:32px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+#ribbon[aria-pressed=true] svg{fill:var(--red);stroke:var(--red);transform:translateY(-3px)}
+.appearance{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:16px}
+.appearance label,.appearance input{margin:0}.appearance input{padding:0;min-height:24px;accent-color:var(--red)}
+.sizebar,.tones{display:flex;align-items:center;justify-content:space-between}
+.sizebar button{background:var(--flat);width:64px}.sizebar output{font-variant-numeric:tabular-nums}
+.tones .swatch{flex-direction:column;gap:8px;font-size:11px;padding:4px 0;background:none;min-width:0;flex:1}
+.swatch i{width:32px;height:32px;border-radius:50%;border:1px solid #8889;background:linear-gradient(90deg,white 50%,#161616 50%)}
+.swatch:nth-child(2) i{background:white}.swatch:nth-child(3) i{background:#f6e8cb}.swatch:nth-child(4) i{background:#36383b}.swatch:nth-child(5) i{background:#090909}
+.swatch[aria-pressed=true] i{outline:2px solid var(--red);outline-offset:3px}
+#sample{text-align:center;padding:12px 0;overflow-wrap:anywhere}
 </style>
 <header><div class=brand>Remindly</div><nav></nav><button id=prefs aria-label="Настройки"></button></header><main>Загрузка…</main><dialog></dialog><div id=toast role=status></div>
 <script src=verbs.js></script><script src=app.js></script><script src=media.js></script><script src=settings.js></script><script>start()</script></html>

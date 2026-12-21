@@ -97,9 +97,47 @@ function read(b){
 currentRead=b
 const sections=b.pages
 if(!Number.isInteger(b.offset))b.offset=0
-function font(delta){cfg.font=Math.min(36,Math.max(14,cfg.font+delta));save();read(b)}
-function bookmarks(){modal('Закладка',btn('Сохранить это место',()=>{b.mark=b.pos;b.markOffset=b.offset;mediaSave();dlg.close()})+(b.mark!=null?btn('Перейти к закладке',()=>{b.pos=b.mark;b.offset=b.markOffset||0;read(b)}):''))}
-render('<div class=booktop>'+btn('‹ Книги',shelf,'')+'<span>'+esc(bookName(b))+'</span>'+btn('Аа',()=>modal('Чтение',tools(btn('А−',()=>font(-2)),btn('А+',()=>font(2)))+btn('Закладка',bookmarks)),'')+'</div><div id=paper></div><div id=foot></div>','reading')
+const faces=['Georgia','Times New Roman','Arial','Verdana','Palatino','Системный']
+const themes=['Система','Белый','Бумага','Серый','Ночь']
+if(!Array.isArray(b.marks))b.marks=b.mark==null?[]:[{pos:b.mark,offset:b.markOffset||0}]
+function appearance(){
+m.style.setProperty('--face',cfg.face===5?'system-ui':(faces[cfg.face]||'Georgia')+', serif')
+m.dataset.tone=themes[cfg.tone]?cfg.tone:0
+}
+function options(){
+const anchor=b.offset
+function apply(){b.offset=anchor;appearance();layout();save();sync()}
+function sync(){
+$('#sample').style.font=cfg.font+'px '+m.style.getPropertyValue('--face');$('#pts').textContent=cfg.font+' px'
+$('#size').value=cfg.font
+$('#minus').disabled=cfg.font<=14
+$('#plus').disabled=cfg.font>=36
+dlg.querySelectorAll('.swatch').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===(cfg.tone||0))))
+}
+function size(n){cfg.font=Math.min(36,Math.max(14,n));apply()}
+modal('Вид страницы','<div class=appearance><div class=sizebar><button id=minus aria-label="Уменьшить шрифт">А−</button><output id=pts></output><button id=plus aria-label="Увеличить шрифт">А+</button></div><input id=size type=range aria-label="Размер шрифта" min=14 max=36 step=1><label>Шрифт<select id=face>'+faces.map((f,i)=>'<option value="'+i+'" '+(i===(cfg.face||0)?'selected':'')+'>'+f+'</option>').join('')+'</select></label><div>Фон</div><div class=tones>'+themes.map((t,i)=>btn('<i></i>'+t,()=>{cfg.tone=i;apply()},'swatch')).join('')+'</div><div id=sample>The quiet morning</div>'+btn('Готово',()=>dlg.close())+'</div>')
+$('#minus').onclick=()=>size(cfg.font-1)
+$('#plus').onclick=()=>size(cfg.font+1)
+$('#size').oninput=e=>size(+e.target.value)
+$('#face').onchange=e=>{cfg.face=+e.target.value;apply()}
+sync()
+}
+function marksHere(){let [a,z]=ranges[pageIndex];return b.marks.filter(x=>x.pos===b.pos&&x.offset>=a&&x.offset<z)}
+function paintMark(){
+let on=marksHere().length>0,el=$('#ribbon')
+el.setAttribute('aria-pressed',String(on));el.setAttribute('aria-label',on?'Снять закладку':'Добавить закладку')
+}
+function toggleMark(){
+let hits=marksHere()
+if(hits.length)b.marks=b.marks.filter(x=>!hits.includes(x))
+else b.marks.push({pos:b.pos,offset:b.offset})
+paintMark();mediaSave()
+}
+function bookmarks(){
+modal('Закладки',b.marks.length?b.marks.slice().sort((x,y)=>x.pos-y.pos||x.offset-y.offset).map(x=>line((sections[x.pos]||'').slice(x.offset,x.offset+60).trim()+'…',Math.floor(100*(x.pos+x.offset/Math.max(1,sections[x.pos].length))/sections.length)+'%',()=>{b.pos=x.pos;b.offset=x.offset;dlg.close();layout()})).join(''):empty('Нажмите на ленту в правом верхнем углу, чтобы сохранить страницу.'))
+}
+render('<div class=booktop>'+btn('‹ Книги',shelf,'')+'<span>'+esc(bookName(b))+'</span>'+btn('Аа',options,'')+'<button aria-label="Все закладки"'+act(bookmarks)+'>'+ic(1)+'</button><button id=ribbon'+act(toggleMark)+'><svg viewBox="0 0 24 32"><path d="M3 2H21V29L12 22L3 29Z"/></svg></button></div><div id=paper></div><div id=foot></div>','reading')
+appearance()
 const paper=$('#paper'),foot=$('#foot')
 let ranges=[],pageIndex=0,firstTouch
 function layout(){
@@ -131,7 +169,7 @@ paper.innerHTML=passage(sections[b.pos].slice(a,z).trim())
 bindText()
 let pick=$('#pick');pick.replaceChildren()
 foot.innerHTML=row(btn('←',()=>turn(-1)),btn(Math.round(100*(b.pos+z/Math.max(1,sections[b.pos].length))/sections.length)+'%',()=>{let n=Number(prompt('Номер раздела (1–'+sections.length+')'));if(Number.isInteger(n)&&n>=1&&n<=sections.length){b.pos=n-1;b.offset=0;layout()}}),btn('→',()=>turn(1)))
-mediaSave()
+paintMark();mediaSave()
 }
 function turn(delta){
 if(!ranges.length)return
