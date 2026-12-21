@@ -50,16 +50,16 @@ let q=queue().filter(k=>ws.some(w=>w.id===base(k)));if(obj)q=queue(false,g)
 render(row(back(),obj?btn('Изменить',()=>rename(obj)):'')+head(obj?.name||({hard:'Трудные',recent:'Недавние',trash:'Корзина'}[g]||'Все слова'))+(g==='trash'?'':cta('Учить · '+q.length,()=>study(q))+tools(q.length?btn('＋ Слово',()=>edit()):btn('Словарь',()=>go(1)),btn('Импорт',()=>imports()),btn('Экспорт',()=>share(ws,obj?.name))))+rows(ws))}
 function insert(a,b,groups=[],context=''){let w=live().find(w=>norm(w.a)===norm(a)&&norm(w.b)===norm(b));if(w){w.groups=[...new Set([...w.groups,...groups])];return w}
 w={a,b,groups:[...groups],context,id:id(),time:now()};B.words.push(w);return w}
-function edit(w,a='',b='',context=''){
-modal(w?'Карточка':'Новое слово',field('en','English',w?.a||a)+tools(btn('Перевести',()=>translate()),btn('Слушать',()=>say(val('en'))))+field('ru','Перевод',w?.b||b)+'<textarea id=ctx placeholder="Пример или заметка">'+esc(w?.context||context)+'</textarea>'+B.groups.map(g=>'<label class=row>'+esc(g.name)+'<input type=checkbox value="'+esc(g.id)+'" '+((w?.groups||[group]).includes(g.id)?'checked':'')+'></label>').join('')+cta('Сохранить',()=>{
+function edit(w,a='',b='',context='',auto=true){
+modal(w?'Карточка':'Новое слово',field('en','English',w?.a||a)+tools(btn('Перевести',()=>translate()))+listen(()=>val('en'))+field('ru','Перевод',w?.b||b)+'<textarea id=ctx placeholder="Пример или заметка">'+esc(w?.context||context)+'</textarea>'+B.groups.map(g=>'<label class=row>'+esc(g.name)+'<input type=checkbox value="'+esc(g.id)+'" '+((w?.groups||[group]).includes(g.id)?'checked':'')+'></label>').join('')+cta('Сохранить',()=>{
 let a=val('en'),b=val('ru'),groups=[...dlg.querySelectorAll(':checked')].map(e=>e.value)
 if(!a||!b)return alert('Укажите слово и перевод')
 let old=live().find(x=>x!==w&&norm(x.a)===norm(a)&&norm(x.b)===norm(b));if(old){if(confirm('Уже есть в словаре. Открыть карточку?'))edit(old);return}
 if(w)Object.assign(w,{a,b,groups,context:val('ctx')});else insert(a,b,groups,val('ctx'))
 save();dlg.close();if(P===1&&group)collection(group);else if(P!==2&&P!==3)go(P);toast('Сохранено')})+(w?btn('В корзину',()=>{w.deleted=now();save();go(1)},'red'):''))
-$('#en').oninput=()=>{requestId++;$('#ru').value='';$('#ru').placeholder='Перевод'}
+$('#en').oninput=()=>{dlg.querySelector('.speaker')?.remove();requestId++;$('#ru').value='';$('#ru').placeholder='Перевод'}
 $('#ru').oninput=()=>requestId++
-if(a&&!b)translate()
+if(auto&&a&&!b)translate()
 }
 function study(keys,mode='write'){
 if(!keys.length)return toast('Нет заданий на сейчас')
@@ -70,7 +70,7 @@ if(!k)return render(head('Готово!')+empty('Ответов: '+pos)+cta('З�
 let v=verbKey(k),i=base(k),j=+k.split(':')[2],w=v?verbs[i]:B.words.find(x=>x.id===i),a=v?w[0]:j?w.b:w.a,b=v?w[j]:j?w.a:w.b,t=now(),input=$('#typed')?.value||'',ok=norm(b).split('/').includes(norm(input)),audio=v&&mode==='audio',context=v&&mode==='context'
 let hint=v?(j===1?'Past Simple':'Past Participle')+' · '+w[3]:'Вспомните перевод'
 let prompt=context?(j===1?'Yesterday they ___':'They have ___')+' ('+a+')':a
-render(row(back(),'<small>'+(pos+1)+' / '+keys.length+'</small>'+undo)+'<progress value="'+pos+'" max="'+keys.length+'"></progress><section class=study><small>'+esc(hint)+'</small><strong>'+esc(audio&&!open?'•••':prompt)+'</strong>'+btn('Слушать',()=>say(v?w[0]:w.a),'')+(open?'<div><h2>'+esc(b)+'</h2>'+empty(esc(v?w.slice(0,3).join(' · '):w.context||''))+(input?empty((ok?'✓ ':'✕ ')+esc(input)):'')+'</div>':'')+'</section>'+(open?tools(...['Не помню','Трудно','Помню','Легко'].map((l,x)=>{
+render(row(back(),'<small>'+(pos+1)+' / '+keys.length+'</small>'+undo)+'<progress value="'+pos+'" max="'+keys.length+'"></progress><section class=study><small>'+esc(hint)+'</small><strong>'+esc(audio&&!open?'•••':prompt)+'</strong>'+listen(()=>v?w[0]:w.a)+(open?'<div><h2>'+esc(b)+'</h2>'+empty(esc(v?w.slice(0,3).join(' · '):w.context||''))+(input?empty((ok?'✓ ':'✕ ')+esc(input)):'')+'</div>':'')+'</section>'+(open?tools(...['Не помню','Трудно','Помню','Легко'].map((l,x)=>{
 let next=schedule(B.states[k],x+1,v?cfg.vret:cfg.ret,t),dt=next.due-t
 return btn('<span>'+l+'<br><small>'+Math.round(dt/(dt<DAY?60000:DAY))+(dt<DAY?' мин':' дн')+'</small></span>',()=>{stack.push([k,B.states[k]]);B.logs.push({k,t,g:x+1,first:!B.states[k]});B.states[k]=next;save();pos++;show()})})):((v?field('typed','Введите форму'):'')+cta('Показать ответ',()=>show(true)))),'center')
 if(!open&&audio)say(a)

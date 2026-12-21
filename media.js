@@ -18,7 +18,23 @@ function photoText(p){render(row(back(),btn('Повторить OCR',()=>recogni
 function gallery(){render(back()+head('Галерея')+empty(cfg.ttl?'Автоудаление через '+cfg.ttl+' дн. Закреплённые фото сохраняются.':'Автоудаление выключено')+'<div class=gallery>'+photos.map(p=>'<section><img src="'+esc(p.url)+'"'+act(()=>photoText(p))+'>'+tools(btn(p.pin?'Открепить':'Закрепить',()=>{p.pin=!p.pin;mediaSave();purge();gallery()}),btn('Удалить',()=>{if(confirm('Удалить фото из Remindly?')){photos=photos.filter(x=>x!==p);mediaSave();gallery()}}))+'</section>').join('')+'</div>')}
 function passage(t){return '<article class=reader style="font-size:'+cfg.font+'px">'+t.split(/([a-zA-Z]+(?:[’'-][a-zA-Z]+)*)/g).map((w,i)=>i%2?'<span>'+esc(w)+'</span>':esc(w)).join('')+'</article><div id=pick class=sticky>Нажмите слово или выделите фразу</div>'}
 function bindText(){let article=$('.reader'),pick=$('#pick'),first=null
-function choose(a){a=a.trim();if(!a)return;let text=article.innerText,i=text.indexOf(a);pick.innerHTML=row('<b>'+esc(a.slice(0,60))+'</b>',btn('Перевести и добавить',()=>edit(null,a,'',text.slice(Math.max(0,i-60),i+a.length+80))))}
+function choose(a){
+a=a.trim();if(!a)return
+let text=article.innerText,i=text.indexOf(a),context=text.slice(Math.max(0,i-60),i+a.length+80),answer=''
+function add(){edit(null,a,answer,context,false)}
+function showTranslation(){
+modal(a,'<output id=translation>Перевожу…</output>'+cta('Добавить',add))
+let out=$('#translation')
+answer=lookup(a)||''
+if(answer){out.textContent=answer;return}
+if(!cfg.online){if(!confirm('Отправлять выделенные слова и фразы в MyMemory для перевода?')){dlg.close();return}cfg.online=true;save()}
+fetch('https://api.mymemory.translated.net/get?langpair=en%7Cru&q='+encodeURIComponent(a)).then(r=>r.json()).then(data=>{
+if(+data.responseStatus!==200||!data.responseData?.translatedText)throw Error()
+answer=data.responseData.translatedText;out.textContent=answer
+}).catch(()=>out.textContent='Перевод недоступен. Попробуйте ещё раз.')
+}
+pick.innerHTML=tools(btn('Перевести',showTranslation),btn('Добавить',add,'addSelection'))
+}
 article.onclick=e=>{let s=getSelection().toString();if(s)return choose(s);if(e.target.tagName!=='SPAN')return
 let list=[...article.querySelectorAll('span')],n=list.indexOf(e.target),start=first??n,l=Math.min(start,n),r=Math.max(start,n);list.forEach((x,i)=>x.classList.toggle('selected',i>=l&&i<=r));first=first===null?n:null;choose(list.slice(l,r+1).map(x=>x.textContent).join(' '))}
 article.onmouseup=()=>choose(getSelection().toString());article.ontouchend=()=>setTimeout(()=>choose(getSelection().toString()),150)}
@@ -57,40 +73,70 @@ let b={name:f.name,title,cover,pos:0,pages};books.push(b);await mediaSave();if(P
 let requestId=0,utterance,player,speechId=0
 const synth=window.speechSynthesis
 synth?.getVoices()
-async function say(s){
+const recordings=new Map()
+function listen(get){
+return '<div class=listen>'+btn('Слушать',()=>say(get()))+btn('▶ Запись',()=>recorded(get()))+'</div>'
+}
+async function recorded(raw){
+let word=norm(raw)
+if(!word)return alert('Сначала введите слово')
+if(!/^[a-z'-]+$/.test(word))return alert('Для фраз используйте «Слушать». Словарные записи доступны для отдельных слов.')
+if(!cfg.audioNet){if(!confirm('Искать записи произношения на dictionaryapi.dev? Сервис получит выбранное слово. Доступ можно отключить в настройках.'))return;cfg.audioNet=true;save()}
+let token=++speechId
+synth?.cancel();player?.pause()
+let host=dlg.open?dlg:m
+document.querySelectorAll('.speaker').forEach(x=>x.remove())
+let panel=document.createElement('div')
+panel.className='speaker'
+panel.innerHTML='<small>Загружаю запись…</small>'
+let target=host.querySelector('.listen')
+if(target)target.after(panel);else host.prepend(panel)
+let audio=player=document.createElement('audio')
+audio.controls=true;audio.preload='auto';audio.playsInline=true
+let status=panel.firstChild
+try{
+let url=recordings.get(word)
+if(!url){
+let response=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(word),{signal:AbortSignal.timeout(9000)})
+let data=await response.json()
+url=data.flatMap(x=>x.phonetics||[]).map(x=>x.audio?.startsWith('//')?'https:'+x.audio:x.audio||'').find(x=>x.startsWith('https://api.dictionaryapi.dev/'))
+if(!url)throw Error()
+recordings.set(word,url)
+}
+if(token!==speechId||!panel.isConnected)return
+panel.append(audio)
+audio.onplaying=()=>status.textContent=word
+audio.onerror=()=>status.textContent='Не удалось воспроизвести запись. Используйте «Слушать».'
+audio.src=url
+try{await audio.play()}catch{status.textContent='Нажмите ▶ на плеере для воспроизведения'}
+}catch{status.textContent='Запись не найдена или нет сети. Используйте «Слушать».'}
+}
+function say(s){
 s=s.trim()
 if(!s)return alert('Сначала введите слово')
-const token=++speechId
+if(!synth||!window.SpeechSynthesisUtterance)return recorded(s)
+let token=++speechId,started=false
 player?.pause()
-let started=false,failed=false
-async function fallback(){
-if(failed||started||token!==speechId)return
-failed=true
-synth?.cancel()
-if(!/^[a-z'-]+$/i.test(s))return alert('Для фраз нужен системный английский голос. Проверьте голоса и звук устройства.')
-if(!cfg.audioNet){if(!confirm('Системный голос не запустился. Разрешить поиск аудиозаписи слова через dictionaryapi.dev?'))return;cfg.audioNet=true;save()}
-try{
-let r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(norm(s)))
-let link=(await r.json()).flatMap(x=>x.phonetics).find(x=>x.audio?.startsWith('https://api.dictionaryapi.dev/'))?.audio
-if(!link)throw Error()
-if(token!==speechId)return
-player=new Audio(link);player.volume=1
-try{await player.play()}catch{if(confirm('Запись готова. Воспроизвести?'))await player.play()}
-}catch{if(token===speechId)alert('Запись недоступна. Проверьте интернет и английские голоса устройства.')}
+function failed(){
+if(token!==speechId||started)return
+started=true
+if(cfg.audioNet&&/^[a-z'-]+$/i.test(s))recorded(s)
+else alert('Голос не запустился. Для отдельного слова нажмите «▶ Запись».')
 }
-if(!synth||!window.SpeechSynthesisUtterance)return fallback()
 try{
-if(synth.speaking||synth.pending)synth.cancel()
-synth.resume()
-let voices=synth.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang)),voice=voices.find(v=>v.localService&&v.lang==='en-US')||voices.find(v=>v.localService)||voices[0]
+if(synth.pending||synth.speaking)synth.cancel()
+if(synth.paused)synth.resume()
 let u=utterance=new SpeechSynthesisUtterance(s)
-if(voice)u.voice=voice
-u.lang=voice?.lang||'en-US';u.rate=.88;u.volume=1
-u.onstart=()=>{started=true}
-u.onerror=()=>{started=false;fallback()}
+u.lang='en-US';u.rate=.9;u.volume=1
+if(!/iPhone|iPad|Android/i.test(navigator.userAgent)&&navigator.maxTouchPoints<2){
+let v=synth.getVoices().find(x=>x.localService&&x.lang==='en-US')
+if(v)u.voice=v
+}
+u.onstart=()=>started=true
+u.onerror=()=>{started=false;failed()}
 synth.speak(u)
-setTimeout(fallback,3000)
-}catch{fallback()}
+setTimeout(failed,3500)
+}catch{failed()}
 }
 let currentRead=null
 function read(b){

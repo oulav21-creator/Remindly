@@ -90,6 +90,12 @@ body:has(.reading[data-tone="4"]){--paper:#090909;--ink:#ddd;--sub:#aaa;--flat:#
 .swatch:nth-child(2) i{background:white}.swatch:nth-child(3) i{background:#f6e8cb}.swatch:nth-child(4) i{background:#36383b}.swatch:nth-child(5) i{background:#090909}
 .swatch[aria-pressed=true] i{outline:2px solid var(--red);outline-offset:3px}
 #sample{text-align:center;padding:12px 0;overflow-wrap:anywhere}
+
+.listen{display:flex;gap:8px;justify-content:center;margin:8px 0;max-width:100%}.listen button{padding:10px;font-size:14px;min-height:44px}
+.speaker{display:grid;min-width:0;width:100%;gap:6px}.speaker audio{width:100%;height:44px}
+#pick .tools{flex-wrap:nowrap}#pick .tools button{min-height:44px;padding:8px;font-size:15px}
+.addSelection{background:var(--ink);color:var(--paper)}#translation{display:block;font-size:21px;margin:20px 0;overflow-wrap:anywhere}dialog h2{overflow-wrap:anywhere;max-width:78%}
+.reading #pick:not(:empty){bottom:-53px;height:52px}
 </style>
 <header><div class=brand>Remindly</div><nav></nav><button id=prefs aria-label="Настройки"></button></header><main>Загрузка…</main><dialog></dialog><div id=toast role=status></div>
 <script src=verbs.js></script><script src=app.js></script><script src=media.js></script><script src=settings.js></script><script>start()</script></html>
