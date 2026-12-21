@@ -26,7 +26,7 @@ main:has(.dashboard){display:grid;align-items:center}
 .preview{min-height:0;overflow:auto}.preview:empty{display:none}
 .reminder{font-size:13px;padding:4px;color:var(--red)}
 button:focus:not(:focus-visible){outline:none}button:focus-visible{outline:2px solid var(--red);outline-offset:-3px}
-main.reading{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;max-width:780px;padding:10px 0;gap:8px;overflow:hidden}
+main.reading{display:grid;grid-template-rows:auto auto minmax(0,1fr) 44px;max-width:780px;padding:10px 0;gap:8px;overflow:hidden}
 .booktop{display:flex;align-items:center;justify-content:space-between;gap:6px}.booktop button,#foot button{font-size:14px;padding:10px}
 .bookname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;color:var(--sub);font-size:13px}
 #paper{position:relative;margin:0 0 52px;min-height:0;touch-action:pan-y}
@@ -50,7 +50,7 @@ main:has(.dashboard){padding:12px 0}
 .booktop button{padding:9px 7px}.sticky{bottom:0}
 }
 @media(max-height:730px){.dashboard .line{padding:6px}.dashboard .note{padding:8px;gap:4px}.dashboard .note p,.dashboard .preview{display:none}.dashboard section,.dashboard{gap:6px}.dashboard .digits{min-height:48px}.dashboard section:first-child{min-height:210px}.dashboard .line small{font-size:12px}.dashboard .tools button{padding:7px 4px}}
-@media(max-height:560px){body:has(.reading){--top:0px;--bottom:0px}body:has(.reading) header{display:none}.reading .bookname{display:none}main.reading{grid-template-rows:auto minmax(0,1fr) auto}}
+@media(max-height:560px){body:has(.reading){--top:0px;--bottom:0px}body:has(.reading) header{display:none}.reading .bookname{display:none}main.reading{grid-template-rows:auto minmax(0,1fr) 44px}}
 </style>
 <header><div class=brand>Remindly</div><nav></nav><button id=prefs aria-label="Настройки"></button></header><main>Загрузка…</main><dialog></dialog><div id=toast role=status></div>
 <script src=verbs.js></script><script src=app.js></script><script src=media.js></script><script src=settings.js></script><script>start()</script></html>

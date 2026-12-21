@@ -87,11 +87,17 @@ let test=paper.firstChild;test.style.fontSize=cfg.font+'px'
 ranges=[]
 do{
 let lo=start+1,hi=txt.length
-while(lo<hi){let mid=Math.ceil((lo+hi)/2);test.textContent=txt.slice(start,mid).trim()
-if(test.getBoundingClientRect().height>paper.clientHeight-3)hi=mid-1;else lo=mid}
+while(lo<hi){let mid=Math.ceil((lo+hi)/2);test.innerHTML=passage(txt.slice(start,mid).trim()).split('</article>')[0].replace(/^<article[^>]*>/,'')
+if(test.getBoundingClientRect().height>paper.clientHeight-5)hi=mid-1;else lo=mid}
 let end=lo
 if(end<txt.length&&!/\s/.test(txt[end])){let n=txt.slice(start,end).search(/\s+\S*$/);if(n>0)end=start+n}
 while(end<txt.length&&/\s/.test(txt[end]))end++
+while(end>start+1){
+test.innerHTML=passage(txt.slice(start,end).trim()).split('</article>')[0].replace(/^<article[^>]*>/,'')
+if(test.offsetHeight<=paper.clientHeight-3)break
+let cut=txt.slice(start,end).trimEnd().lastIndexOf(' ')
+end=cut>0?start+cut+1:end-1
+}
 ranges.push([start,end]);start=end
 }while(start<txt.length)
 pageIndex=b.offset===-1?ranges.length-1:Math.max(0,ranges.findIndex(([a,z])=>a<=b.offset&&b.offset<z));draw()
