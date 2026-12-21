@@ -51,6 +51,28 @@ main:has(.dashboard){padding:12px 0}
 }
 @media(max-height:730px){.dashboard .line{padding:6px}.dashboard .note{padding:8px;gap:4px}.dashboard .note p,.dashboard .preview{display:none}.dashboard section,.dashboard{gap:6px}.dashboard .digits{min-height:48px}.dashboard section:first-child{min-height:210px}.dashboard .line small{font-size:12px}.dashboard .tools button{padding:7px 4px}}
 @media(max-height:560px){body:has(.reading){--top:0px;--bottom:0px}body:has(.reading) header{display:none}.reading .bookname{display:none}main.reading{grid-template-rows:auto minmax(0,1fr) 44px}}
+.cleanup{margin:20px 0 8px;outline-offset:-3px}
+.credit{text-align:center;opacity:.5;font-size:14px;padding:32px 0 12px}
+.library{max-width:920px}.shelves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,48px);margin:32px 0;align-items:start}
+.volume{display:grid;width:100%;padding:0;text-align:left;grid-template-columns:100%;gap:16px;justify-items:start;overflow-wrap:anywhere}
+.volume:hover{background:none}.volume:hover .cover{transform:translateY(-3px)}
+.cover{position:relative;width:100%;aspect-ratio:2/3;background:#242527;color:#fff;display:grid;place-items:center;overflow:hidden;border-radius:4px 10px 10px 4px;box-shadow:0 12px 19px -10px #0007;transition:.2s}
+.cover span{font:600 clamp(17px,2.4vw,30px)/1.15 Georgia;text-align:center;padding:16px;max-height:90%;overflow:hidden;overflow-wrap:anywhere}
+.cover:not(.blank):after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0004,transparent 2%,#fff2 4%,#0002 6%,transparent 9%)}
+.shelves section:nth-child(2) .cover{background:#a23720}.shelves section:nth-child(3) .cover{background:#254c5c}
+.cover img{position:absolute;width:100%;height:100%;object-fit:contain}
+.cover.blank{color:var(--red);background:var(--flat);border:1px dashed var(--sub);box-shadow:none;font-size:42px}
+.shelves .row button{padding:8px}.shelves b{line-height:1.35}
+body:has(.reading) header{display:none}
+main.reading{height:100dvh;width:min(90%,800px);max-width:none;grid-template-rows:40px minmax(0,1fr) 42px;gap:12px;padding:max(8px,env(safe-area-inset-top)) 0 max(8px,env(safe-area-inset-bottom))}
+.reading #paper{margin:0}.reading .reader{line-height:1.58}
+.booktop span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--sub)}
+.booktop button{flex:none;padding:8px 0}.reading #pick:empty{display:none}
+.reading #pick{bottom:-54px;z-index:2;height:48px}.reading #pick .row{padding:0 4px}
+#foot button{background:none;color:var(--sub)}
+.verbs{max-width:720px;margin:auto}.practice{margin:24px 0;padding:24px;background:var(--flat);border-radius:20px}.practice .digits{margin:18px 0}.practice svg{max-height:120px}.practice .cta{margin-bottom:0}.practice small{letter-spacing:1.5px;font-weight:600}.verbs .line{padding:18px 4px}
+@media(min-width:850px){.verbs{display:grid;max-width:960px;grid-template-columns:1fr 1fr;gap:36px 64px}.verbs>.row{grid-column:1/-1}.practice{margin:0}.verbs section+section{align-self:center}}
+@media(max-width:640px){.shelves{grid-template-columns:repeat(2,minmax(0,1fr));margin:20px 0}.volume{gap:12px;font-size:15px}.practice{padding:16px;margin:12px 0}.practice .digits svg{max-height:12dvh}.verbs .line{padding:12px 4px}.verbs .row button{font-size:13px}}
 </style>
 <header><div class=brand>Remindly</div><nav></nav><button id=prefs aria-label="Настройки"></button></header><main>Загрузка…</main><dialog></dialog><div id=toast role=status></div>
 <script src=verbs.js></script><script src=app.js></script><script src=media.js></script><script src=settings.js></script><script>start()</script></html>

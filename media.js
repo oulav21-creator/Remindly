@@ -22,14 +22,37 @@ function choose(a){a=a.trim();if(!a)return;let text=article.innerText,i=text.ind
 article.onclick=e=>{let s=getSelection().toString();if(s)return choose(s);if(e.target.tagName!=='SPAN')return
 let list=[...article.querySelectorAll('span')],n=list.indexOf(e.target),start=first??n,l=Math.min(start,n),r=Math.max(start,n);list.forEach((x,i)=>x.classList.toggle('selected',i>=l&&i<=r));first=first===null?n:null;choose(list.slice(l,r+1).map(x=>x.textContent).join(' '))}
 article.onmouseup=()=>choose(getSelection().toString());article.ontouchend=()=>setTimeout(()=>choose(getSelection().toString()),150)}
-function shelf(){render(row(head('Читалка'),'<small>'+books.length+' / 3</small>')+(books.length<3?cta('Загрузить книгу',()=>filePick('.txt,.epub,.fb2,.pdf',bookFile)):'')+empty('EPUB · PDF с текстом · FB2 · TXT')+books.map(b=>line(b.name,'Страница '+(b.pos+1)+' / '+b.pages.length,()=>read(b))+btn('Удалить',()=>{if(confirm('Удалить книгу? Карточки останутся.')){books=books.filter(x=>x!==b);mediaSave();shelf()}},'red')).join(''))}
+async function thumb(blob){
+let img=await createImageBitmap(blob),canvas=document.createElement('canvas')
+canvas.width=360;canvas.height=Math.min(720,Math.round(360*img.height/img.width))
+canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);img.close()
+return canvas.toDataURL('image/jpeg',.85)
+}
+const bookName=b=>b.title||b.name.replace(/\.(txt|epub|fb2|pdf)$/i,'')
+function shelf(){
+let add=()=>filePick('.txt,.epub,.fb2,.pdf',bookFile)
+function manage(b){modal(bookName(b),btn('Выбрать обложку',()=>filePick('image/*',async f=>{b.cover=await thumb(f);await mediaSave();shelf()}))+btn('Удалить книгу',()=>{if(confirm('Удалить книгу? Карточки останутся.')){books=books.filter(x=>x!==b);mediaSave();shelf()}},'red'))}
+render(row(head('Мои книги'),'<small>'+books.length+' / 3</small>')+'<div class=shelves>'+books.map((b,i)=>{
+let title=esc(bookName(b)),percent=Math.floor(100*(b.pos+(b.offset||0)/Math.max(1,b.pages[b.pos].length))/b.pages.length)
+return '<section>'+btn('<span class=cover>'+(String(b.cover).startsWith('data:image/jpeg;base64,')?'<img alt="" src="'+esc(b.cover)+'">':'<span>'+title+'</span>')+'</span><b>'+title+'</b>',()=>read(b),'volume')+row('<small>'+(percent?percent+'%':'Начало')+'</small>',btn('•••',()=>manage(b),''))+'</section>'}).join('')+(books.length<3?btn('<span class="cover blank">＋</span><b>Добавить книгу</b>',add,'volume'):'')+'</div>'+empty('EPUB · PDF с текстом · FB2 · TXT'),'library')}
 async function bookFile(f){render(head('Читаю книгу…'));try{
-let txt='',ext=f.name.split('.').pop().toLowerCase(),xml=s=>new DOMParser().parseFromString(s,'application/xml'),body=d=>[...d.querySelectorAll('p,h1,h2,h3,li')].map(x=>x.textContent).join('\n\n')||d.documentElement.textContent
-if(ext==='pdf'){let root='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/',pdf=await import(root+'pdf.min.mjs');pdf.GlobalWorkerOptions.workerSrc=root+'pdf.worker.min.mjs';let doc=await pdf.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;for(let i=1;i<=doc.numPages;i++){let p=await doc.getPage(i);txt+=(await p.getTextContent()).items.map(x=>x.str).join(' ')+'\n\n'}await doc.destroy()}
-else if(ext==='epub'){await load('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js','JSZip');let zip=await JSZip.loadAsync(f),get=path=>zip.file(path).async('string'),opf=xml(await get('META-INF/container.xml')).querySelector('rootfile').getAttribute('full-path'),doc=xml(await get(opf));for(let item of doc.querySelectorAll('itemref')){let href=doc.getElementById(item.getAttribute('idref'))?.getAttribute('href');if(href){let path=decodeURIComponent(new URL(href,'https://book/'+opf).pathname.slice(1));txt+=body(xml((await get(path)).replaceAll('&nbsp;',' ')))+'\n\n'}}}
-else if(ext==='fb2')txt=body(xml(await f.text()));else if(ext==='txt')txt=await f.text()
+let title='',cover='',txt='',ext=f.name.split('.').pop().toLowerCase(),xml=s=>new DOMParser().parseFromString(s,'application/xml'),body=d=>[...d.querySelectorAll('p,h1,h2,h3,li')].map(x=>x.textContent).join('\n\n')||d.documentElement.textContent
+if(ext==='pdf'){let root='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/',pdf=await import(root+'pdf.min.mjs');pdf.GlobalWorkerOptions.workerSrc=root+'pdf.worker.min.mjs';let doc=await pdf.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;try{
+let page=await doc.getPage(1),viewport=page.getViewport({scale:360/page.getViewport({scale:1}).width}),canvas=document.createElement('canvas')
+canvas.width=360;canvas.height=viewport.height;await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;cover=canvas.toDataURL('image/jpeg',.85)
+title=(await doc.getMetadata()).info.Title||''
+}catch{}
+for(let i=1;i<=doc.numPages;i++){let p=await doc.getPage(i);txt+=(await p.getTextContent()).items.map(x=>x.str).join(' ')+'\n\n'}await doc.destroy()}
+else if(ext==='epub'){await load('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js','JSZip');let zip=await JSZip.loadAsync(f),get=path=>zip.file(path).async('string'),opf=xml(await get('META-INF/container.xml')).querySelector('rootfile').getAttribute('full-path'),doc=xml(await get(opf));try{
+title=doc.getElementsByTagNameNS('*','title')[0]?.textContent.trim()
+let ref=doc.querySelector('meta[name=cover]')?.getAttribute('content'),image=doc.querySelector('item[properties~=cover-image]')||(ref&&doc.getElementById(ref))||doc.querySelector('item[media-type^="image/"][href*="cover" i]')
+let path=decodeURIComponent(new URL(image.getAttribute('href'),'https://book/'+opf).pathname.slice(1));cover=await thumb(await zip.file(path).async('blob'))
+}catch{}
+for(let item of doc.querySelectorAll('itemref')){let href=doc.getElementById(item.getAttribute('idref'))?.getAttribute('href');if(href){let path=decodeURIComponent(new URL(href,'https://book/'+opf).pathname.slice(1));txt+=body(xml((await get(path)).replaceAll('&nbsp;',' ')))+'\n\n'}}}
+else if(ext==='fb2'){let doc=xml(await f.text());txt=body(doc);title=doc.querySelector('book-title')?.textContent
+try{let tag=doc.querySelector('coverpage image'),ref=tag.getAttribute('l:href')||tag.getAttribute('xlink:href')||tag.getAttribute('href'),raw=atob(doc.getElementById(ref.slice(1)).textContent);cover=await thumb(new Blob([Uint8Array.from(raw,x=>x.charCodeAt(0))]))}catch{}}else if(ext==='txt')txt=await f.text()
 if(!txt.trim())throw Error();let pages=[];while(txt.length>1600){let n=txt.lastIndexOf(' ',1600);if(n<800)n=1600;pages.push(txt.slice(0,n));txt=txt.slice(n)}pages.push(txt)
-let b={name:f.name,pos:0,pages};books.push(b);await mediaSave();if(P===3)read(b)
+let b={name:f.name,title,cover,pos:0,pages};books.push(b);await mediaSave();if(P===3)read(b)
 }catch{alert('Не удалось извлечь текст. Проверьте формат, защиту книги и доступ к сети.');if(P===3)shelf()}}
 let requestId=0,utterance,player,speechId=0
 const synth=window.speechSynthesis
@@ -76,7 +99,7 @@ const sections=b.pages
 if(!Number.isInteger(b.offset))b.offset=0
 function font(delta){cfg.font=Math.min(36,Math.max(14,cfg.font+delta));save();read(b)}
 function bookmarks(){modal('Закладка',btn('Сохранить это место',()=>{b.mark=b.pos;b.markOffset=b.offset;mediaSave();dlg.close()})+(b.mark!=null?btn('Перейти к закладке',()=>{b.pos=b.mark;b.offset=b.markOffset||0;read(b)}):''))}
-render('<div class=booktop>'+back()+btn('A−',()=>font(-2))+btn('A+',()=>font(2))+btn('Закладка',bookmarks)+'</div><div class=bookname>'+esc(b.name)+'</div><div id=paper></div><div id=foot></div>','reading')
+render('<div class=booktop>'+btn('‹ Книги',shelf,'')+'<span>'+esc(bookName(b))+'</span>'+btn('Аа',()=>modal('Чтение',tools(btn('А−',()=>font(-2)),btn('А+',()=>font(2)))+btn('Закладка',bookmarks)),'')+'</div><div id=paper></div><div id=foot></div>','reading')
 const paper=$('#paper'),foot=$('#foot')
 let ranges=[],pageIndex=0,firstTouch
 function layout(){
@@ -106,8 +129,8 @@ function draw(){
 let [a,z]=ranges[pageIndex];b.offset=a
 paper.innerHTML=passage(sections[b.pos].slice(a,z).trim())
 bindText()
-let pick=$('#pick');pick.firstChild.textContent='Выберите слово или фразу'
-foot.innerHTML=row(btn('←',()=>turn(-1)),btn((b.pos+1)+' / '+sections.length+' · '+(pageIndex+1)+' из '+ranges.length,()=>{let n=Number(prompt('Номер раздела (1–'+sections.length+')'));if(Number.isInteger(n)&&n>=1&&n<=sections.length){b.pos=n-1;b.offset=0;layout()}}),btn('→',()=>turn(1)))
+let pick=$('#pick');pick.replaceChildren()
+foot.innerHTML=row(btn('←',()=>turn(-1)),btn(Math.round(100*(b.pos+z/Math.max(1,sections[b.pos].length))/sections.length)+'%',()=>{let n=Number(prompt('Номер раздела (1–'+sections.length+')'));if(Number.isInteger(n)&&n>=1&&n<=sections.length){b.pos=n-1;b.offset=0;layout()}}),btn('→',()=>turn(1)))
 mediaSave()
 }
 function turn(delta){
@@ -123,6 +146,6 @@ paper.ontouchend=e=>{let t=e.changedTouches[0];if(firstTouch&&Math.abs(t.clientX
 currentRead={turn,layout}
 layout()
 }
-window.addEventListener('keydown',e=>{if(!dlg.open&&m.classList.contains('reading')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();currentRead.turn(e.key==='ArrowRight'?1:-1)}})
+window.addEventListener('keydown',e=>{if(!dlg.open&&m.classList.contains('reading')&&e.key==='Escape')return shelf();if(!dlg.open&&m.classList.contains('reading')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();currentRead.turn(e.key==='ArrowRight'?1:-1)}})
 let resizeTimer
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(m.classList.contains('reading'))currentRead.layout()},100)})
