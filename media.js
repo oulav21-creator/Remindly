@@ -70,67 +70,34 @@ try{let tag=doc.querySelector('coverpage image'),ref=tag.getAttribute('l:href')|
 if(!txt.trim())throw Error();let pages=[];while(txt.length>1600){let n=txt.lastIndexOf(' ',1600);if(n<800)n=1600;pages.push(txt.slice(0,n));txt=txt.slice(n)}pages.push(txt)
 let b={name:f.name,title,cover,pos:0,pages};books.push(b);await mediaSave();if(P===3)read(b)
 }catch{alert('Не удалось извлечь текст. Проверьте формат, защиту книги и доступ к сети.');if(P===3)shelf()}}
-let requestId=0,utterance,player,speechId=0
-const synth=window.speechSynthesis
+let requestId=0
+const synth=window.speechSynthesis, speaking=new Set()
 synth?.getVoices()
-
-const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1
-
-function playback(){
-try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
-}
-function wave(tone=false){
-let count=tone?16000:3200,buf=new ArrayBuffer(44+count*2),view=new DataView(buf)
-function tag(i,s){for(let j=0;j<s.length;j++)view.setUint8(i+j,s.charCodeAt(j))}
-tag(0,'RIFF');tag(8,'WAVEfmt ');tag(36,'data')
-for(let [pos,n] of [[4,36+count*2],[16,16],[24,22050],[28,44100],[40,count*2]])view.setUint32(pos,n,true)
-for(let [pos,n] of [[20,1],[22,1],[32,2],[34,16]])view.setUint16(pos,n,true)
-if(tone)for(let i=0;i<count;i++)view.setInt16(44+2*i,7000*Math.sin(2*Math.PI*(i<8000?440:660)*i/22050)*Math.sin(Math.PI*(i%8000)/8000),true)
-return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))
-}
-const quiet=wave(),chime=wave(true)
-function testSound(){
-playback()
-player?.pause();++speechId
-let audio=player=new Audio(chime)
-audio.controls=true
-let box=$('#audioCheck')
-box.replaceChildren(audio)
-audio.play().catch(()=>toast('Нажмите ▶ на плеере'))
-}
-function listen(get){
-return '<div class=listen>'+btn('Слушать',()=>say(get()))+'</div>'
-}
+function listen(get){return '<div class=listen>'+btn('Слушать',()=>say(get()))+'</div>'}
 function say(s){
-s=s.trim()
-if(!s)return alert('Сначала введите слово')
-if(!synth||!window.SpeechSynthesisUtterance)return alert('Системная озвучка недоступна в этом браузере.')
-let token=++speechId,started=false
-playback()
-player?.pause()
-function failed(){
-if(token!==speechId||started)return
-started=true
-alert('Голос не запустился. Проверьте английский голос в настройках устройства.')
-}
-try{
-if(synth.pending||synth.speaking)synth.cancel()
-if(synth.paused)synth.resume()
-if(ios){
-let prime=player=new Audio(quiet)
-prime.playsInline=true;prime.play().catch(()=>{})
-}
-let u=utterance=new SpeechSynthesisUtterance(s)
-u.lang='en-US';u.rate=.9;u.volume=1
-if(ios){let voices=synth.getVoices().filter(v=>/^en[-_]/i.test(v.lang));let v=voices.find(x=>x.lang==='en-US'&&x.localService)||voices[0];if(v){u.voice=v;u.lang=v.lang}}else{
-let v=synth.getVoices().find(x=>x.localService&&x.lang==='en-US')
-if(v)u.voice=v
-}
-u.onstart=()=>started=true
-u.onerror=()=>{started=false;failed()}
-synth.speak(u)
-setTimeout(failed,3500)
-}catch{failed()}
+ s=s.trim()
+ if(!s)return alert('Сначала введите слово')
+ if(!synth||!window.SpeechSynthesisUtterance)return alert('Системная озвучка недоступна.')
+ if([...speaking].some(u=>u.text===s&&performance.now()-u.called<400))return
+ try{
+  if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'
+ }catch{}
+ let u=new SpeechSynthesisUtterance(s)
+ function finish(){speaking.delete(u);clearTimeout(u.timer)}
+ function error(e){
+  finish()
+  if(!['interrupted','canceled'].includes(e.error))toast('Не удалось воспроизвести. Проверьте голос устройства.')
+ }
+ try{
+  let voices=synth.getVoices().filter(v=>/^en[-_]/i.test(v.lang)&&v.localService)
+  let v=voices.find(x=>x.lang==='en-US')||voices[0]
+  if(v)u.voice=v
+  u.lang=v?.lang||'en-US';u.rate=.88;u.volume=1
+  u.called=performance.now();speaking.add(u)
+  u.onend=finish;u.onerror=error;u.timer=setTimeout(finish,60000)
+  if(synth.paused)synth.resume()
+  synth.speak(u)
+ }catch(e){error(e)}
 }
 let currentRead=null
 function read(b){

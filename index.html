@@ -96,6 +96,94 @@ body:has(.reading[data-tone="4"]){--paper:#090909;--ink:#ddd;--sub:#aaa;--flat:#
 #pick .tools{flex-wrap:nowrap}#pick .tools button{min-height:44px;padding:8px;font-size:15px}
 .addSelection{background:var(--ink);color:var(--paper)}#translation{display:block;font-size:21px;margin:20px 0;overflow-wrap:anywhere}dialog h2{overflow-wrap:anywhere;max-width:78%}
 .reading #pick:not(:empty){bottom:-53px;height:52px}
+body{--paper:#f6f3eb;--ink:#1d1b18;--sub:#67635b;--flat:#eae6dc;--line:#d5cfc4;--red:#e43c22;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='184' height='184'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82 .5' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23888' filter='url(%23n)' opacity='.16' d='M0 0h184v184H0z'/%3E%3C/svg%3E")}
+body.dark{--paper:#1a1917;--flat:#2a2825;--ink:#faf6ec;--line:#45423c;--sub:#bcb6aa}
+body.plain,body:has(.reading[data-tone]:not([data-tone="0"])){--grain:none}
+body,dialog,.note,.practice,.study{background-image:var(--grain)}
+body{--inset:env(safe-area-inset-top,0px);padding-top:var(--inset)}
+main,main.center,main.scan{height:calc(100dvh - var(--top) - var(--bottom) - var(--inset))}
+main.narrow,main:not([class]),main[class=""]{max-width:760px}
+main:has(.dashboard),main:has(.verbs){max-width:1040px}
+header{max-width:1080px}
+h1,h2,.line,button{overflow-wrap:anywhere}
+.line{padding-inline:4px;min-height:48px}
+.line small:empty{display:none}
+nav .plus,nav .plus:hover{font:400 27px/1 Arial;background:var(--red);color:white;flex:none;width:46px;height:46px;border-radius:50%;padding:0;box-shadow:0 3px 8px #90301c28}
+.dashboard{height:auto;align-items:center}
+.dashboard section{width:100%}
+.dashboard section:only-child{grid-column:1/-1;max-width:510px;margin:auto}
+.dashboard .digits{flex:none;height:clamp(90px,22dvh,200px);max-height:none;justify-content:center;align-items:end;margin:12px 0}
+.dashboard .digits b{font-size:21px;color:var(--sub);font-weight:500}
+.dashboard .row button{font-size:14px;color:var(--sub)}
+.dashboard .note,.practice,.study{background-color:color-mix(in srgb,var(--paper),white 47%);box-shadow:0 10px 24px -16px #392d1a42,0 1px 3px #31231317; border:1px solid #82755d25}
+.dark .note,.dark .practice,.dark .study{background-color:var(--flat)}
+.dashboard .note{gap:16px;padding:clamp(18px,3vw,36px);border-radius:8px}
+.note .row small,.practice>small{font:600 12px ui-monospace,monospace;letter-spacing:1.6px}
+.note h3{font:normal clamp(34px,4vw,54px)/1.05 Georgia;letter-spacing:-1px}
+.note .meaning{font-size:20px}
+.note .tools button{min-height:42px}
+.note .tools button:last-child{background:var(--ink);color:var(--paper)}
+#matches{margin-top:12px}
+#matches:empty{display:none}
+summary{cursor:pointer;padding:16px 0;font-weight:600}
+dialog>.row:first-child{margin-bottom:14px}
+#art{margin-top:10px}#art>.tools+button{font-size:14px;color:var(--sub)}
+.mini{width:100%;height:100px;object-fit:cover;border-radius:12px;margin-top:8px}
+body:has(.session),body:has(.reading){padding-top:0}
+body:has(.session) header{display:none}
+main.session{height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:14px;max-width:620px;padding:max(12px,env(safe-area-inset-top)) 0 max(18px,env(safe-area-inset-bottom))}
+.session progress{height:6px}
+.session .row{flex-wrap:nowrap;gap:4px}
+.session .row button{padding:10px 4px;font-size:14px}
+.session .cta,.session .study{margin:0}
+.session .tools{flex-wrap:nowrap;gap:6px}
+.session .tools button{min-height:54px;padding-inline:3px}
+.session .tools button:first-child{color:var(--red)}
+.session .tools button:nth-child(3){background:var(--ink);color:var(--paper)}
+.session .study{overflow:auto;min-height:0;align-content:safe center;padding:18px;gap:14px;grid-template-columns:minmax(0,1fr);background-position:center;background-size:184px}
+.study.pictured{background-size:cover;color:white;text-shadow:0 1px 6px #0009}
+.pictured small{color:white}.pictured button{color:#191919;background:#fff}
+.study .listen{margin:0}.original,.sentence{font-size:20px}
+.sentence{font-weight:500;padding:8px}
+.example{margin-bottom:16px}.example .line{padding:6px 0;border:0}
+main.result{grid-template-rows:auto 1fr}.result section{align-self:center;display:grid;justify-items:center;gap:8px}
+@media(min-width:821px){main:has(.verbs){display:grid;align-content:safe center}.verbs{width:100%}}
+@media(max-width:820px){
+nav{background-image:var(--grain)}nav .plus{margin-inline:8px}
+.dashboard{justify-content:safe center;gap:clamp(16px,4dvh,40px);max-width:490px}
+.dashboard section:first-child{flex:none;min-height:0;gap:12px}
+.dashboard .digits{height:clamp(74px,17dvh,148px);margin:4px 0}
+.dashboard .digits b{font-size:17px}
+.dashboard .note{gap:9px;padding:16px}
+.note h3{font-size:32px}.note .meaning{font-size:17px}
+.note .tools button{font-size:13px}
+dialog{padding:18px;max-height:88dvh}
+}
+@media(max-height:740px){
+.dashboard section:first-child,.dashboard .note{gap:6px}.dashboard .note{padding:10px 14px}
+.dashboard .digits{height:12dvh}.dashboard{gap:14px}.dashboard .note p{display:none}
+.session .study{gap:7px}.session .row button{font-size:13px}.session .row small{font-size:12px}
+}
+@media(max-width:820px) and (max-height:600px){.dashboard .digits,.dashboard .note .meaning{display:none}.dashboard .note{gap:3px}}
+@media(max-width:820px) and (orientation:landscape){.dashboard{display:grid;grid-template-columns:1fr 1fr;max-width:none}.dashboard .digits,.dashboard .track{display:none}}
+
+main.session{overflow:hidden}
+.session .study{animation:none}
+.study .sentence{line-height:1.35}
+@media(max-width:820px) and (max-height:680px){
+ main:has(.verbs),main.narrow{padding:8px 0}
+ .verbs .line{padding:6px 2px}
+ .verbs .practice{padding:10px 14px;margin:6px 0}
+ .verbs .digits{margin:4px 0}.verbs .digits svg{height:48px}
+ .verbs p{margin:4px 0;font-size:14px}
+ .verbs .cta{margin-top:5px;min-height:44px;padding:4px 6px 4px 15px}
+ .verbs .arrow{width:34px;height:34px}
+ main.narrow:has(.credit) .line{padding:6px 0;min-height:42px}
+ .credit{padding:8px 0}
+ .dashboard .note .meaning{display:block;font-size:14px}
+ .dashboard .note h3{font-size:26px}
+ .dashboard .note button{padding:4px}
+}
 </style>
 <header><div class=brand>Remindly</div><nav></nav><button id=prefs aria-label="Настройки"></button></header><main>Загрузка…</main><dialog></dialog><div id=toast role=status></div>
 <script src=verbs.js></script><script src=app.js></script><script src=media.js></script><script src=settings.js></script><script>start()</script></html>

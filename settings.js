@@ -1,8 +1,24 @@
 function settings(){
 function toggle(k,t){return '<label class=line>'+t+'<input type=checkbox '+(cfg[k]?'checked':'')+act(()=>{cfg[k]=!cfg[k];save();theme()})+'></label>'}
 function number(k,t,min,max){return '<label>'+t+'<input type=number min="'+min+'" max="'+max+'" value="'+cfg[k]+'" onchange="this.value=cfg.'+k+'=Math.max('+min+',Math.min('+max+',Math.round(+this.value)));save()"></label>'}
-render(back(()=>go(0))+head('Настройки')+'<div class=home><section>'+toggle('dark','Тёмная тема')+toggle('motion','Анимации')+toggle('widget','Слово дня')+levelSelect()+btn('Проверить звук · iOS',testSound)+'<div id=audioCheck></div>'+toggle('smart','Умные коллекции')+toggle('online','Перевод через MyMemory')+'<h2>Обучение · FSRS 4.5</h2>'+number('limit','Новых слов в день',0,200)+number('goal','Цель в словах',1,999)+number('ret','Удержание слов, %',70,97)+toggle('reverse','Обратные карточки')+number('vlimit','Новых глаголов в день',0,100)+number('vret','Удержание форм, %',70,97)+'</section><section><h2>Хранилище</h2>'+toggle('savePhotos','Сохранять снимки в галерею')+'<label>Автоудаление<select id=ttl>'+[1,3,7,30,0].map(n=>'<option value="'+n+'" '+(cfg.ttl===n?'selected':'')+'>'+(n?n+' дн.':'Никогда')+'</option>').join('')+'</select></label>'+[B.words,B.logs,books,photos].map((x,i)=>'<div class=line>'+['Слова','Повторения','Книги','Фото'][i]+'<small>≈ '+(new Blob([JSON.stringify(x)]).size/1048576).toFixed(2)+' МБ</small></div>').join('')+btn('Очистить незакреплённые фото',()=>{if(confirm('Удалить все незакреплённые фото Remindly?')){photos=photos.filter(p=>p.pin);mediaSave();settings()}},'soft cleanup')+cta('Резервная копия',backup)+btn('Восстановить или объединить',()=>filePick('.remindly',restore))+empty('Данные хранятся в этом браузере. Сохраните копию перед очисткой или сменой устройства.')+'</section></div><footer class=credit>tg @nu6to6</footer>')
-$('#ttl').onchange=e=>{let n=+e.target.value;if(n===0&&!confirm('Без автоудаления фотографии могут заполнить память браузера. Отключить?')||n&&photos.some(p=>!p.pin&&now()-p.t>=n*DAY)&&!confirm('Удалить фото старше выбранного срока?'))return settings();cfg.ttl=n;save();purge();settings()}}
+function page(name,html){modal(name,html)}
+function storage(){page('Хранилище',toggle('savePhotos','Сохранять снимки в галерею')+'<label>Автоудаление<select id=ttl>'+[1,3,7,30,0].map(n=>'<option value="'+n+'" '+(cfg.ttl===n?'selected':'')+'>'+(n?n+' дн.':'Никогда')+'</option>').join('')+'</select></label>'+[B.words,B.logs,books,photos].map((x,i)=>'<div class=line>'+['Слова','Повторения','Книги','Фото'][i]+'<small>≈ '+(new Blob([JSON.stringify(x)]).size/1048576).toFixed(2)+' МБ</small></div>').join('')+btn('Очистить незакреплённые фото',()=>{if(confirm('Удалить все незакреплённые фото Remindly?')){photos=photos.filter(p=>p.pin);mediaSave();settings()}},'soft cleanup'))
+$('#ttl').onchange=e=>{let n=+e.target.value;if(n===0&&!confirm('Без автоудаления фотографии могут заполнить память браузера. Отключить?')||n&&photos.some(p=>!p.pin&&now()-p.t>=n*DAY)&&!confirm('Удалить фото старше выбранного срока?'))return storage();cfg.ttl=n;save();purge();storage()}}
+
+function images(){
+ if(cfg.pictures){cfg.pictures=false;save()}else allowPictures()
+ learning()
+}
+function learning(){page('Обучение',number('limit','Новых слов в день',0,200)+number('goal','Цель в словах',1,999)+number('vlimit','Новых глаголов в день',0,100)+toggle('reverse','Обратные карточки')+toggle('smart','Умные коллекции')+line('Автофото на карточках',cfg.pictures?'Включено · Википедия':'Выключено',images))}
+render(back(()=>go(0))+head('Настройки')+
+line('Оформление','',()=>page('Оформление',toggle('dark','Тёмная тема')+toggle('motion','Анимации')+toggle('widget','Слово дня')+toggle('plain','Однотонный фон')))+
+line('Уровень английского',levels[level()],()=>{page('Уровень',levelSelect());dlg.querySelector('select').addEventListener('change',settings)})+
+line('Обучение','',learning)+
+line('Произношение','',()=>page('Произношение',empty('Системный английский голос')+listen(()=> 'Welcome to Remindly.')))+
+line('Хранилище','',storage)+
+line('Резервная копия',now()-cfg.backup>7*DAY?'Пора сохранить данные':'',()=>page('Копия',cta('Резервная копия',backup)+btn('Восстановить или объединить',()=>filePick('.remindly',restore))+empty('Данные хранятся в этом браузере. Сохраните копию перед очисткой или сменой устройства.')))+
+line('Дополнительно','',()=>page('Дополнительно',toggle('online','Перевод через MyMemory')+empty('Расписание повторений · FSRS 4.5')+number('ret','Удержание слов, %',70,97)+number('vret','Удержание форм, %',70,97)))+'<footer class=credit>Remindly · tg @nu6to6</footer>','narrow')
+}
 function download(name,data){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);dlg.close()}
 function backup(){modal('Резервная копия','<label class=row>Включить книги и фотографии<input type=checkbox id=files></label>'+cta('Скачать',()=>{cfg.backup=now();save();download('Remindly-'+now()+'.remindly',JSON.stringify({version:1,base:B,...($('#files').checked?{photos,books}:{})}))}))}
 function share(ws,name='Словарь'){let items=ws.map(({a,b,context})=>({a,b,context})),quote=x=>'"'+(/^[=+@-]/.test(x)?"'":'')+x.replaceAll('"','""')+'"'
