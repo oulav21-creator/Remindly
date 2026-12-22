@@ -7,13 +7,51 @@ function download(name,data){let a=document.createElement('a');a.href=URL.create
 function backup(){modal('Резервная копия','<label class=row>Включить книги и фотографии<input type=checkbox id=files></label>'+cta('Скачать',()=>{cfg.backup=now();save();download('Remindly-'+now()+'.remindly',JSON.stringify({version:1,base:B,...($('#files').checked?{photos,books}:{})}))}))}
 function share(ws,name='Словарь'){let items=ws.map(({a,b,context})=>({a,b,context})),quote=x=>'"'+(/^[=+@-]/.test(x)?"'":'')+x.replaceAll('"','""')+'"'
 modal('Поделиться',empty('Без статистики и истории повторений. Примеры и заметки включены в JSON.')+tools(btn('JSON',()=>download('collection.json',JSON.stringify({name,items}))),btn('CSV',()=>download('words.csv','\ufeff'+items.map(w=>[w.a,w.b].map(quote).join(';')).join('\n')))))}
-function imports(){modal('Импорт слов',empty('TXT, CSV, TSV, JSON или вставка. Одна пара на строку: apple — яблоко.')+'<textarea id=source rows=6></textarea>'+btn('Выбрать файл',()=>filePick('.csv,.tsv,.txt,.json',async f=>{$('#source').value=await f.text()}))+'<select id=dest><option value="">Без коллекции</option>'+B.groups.map(g=>'<option value="'+esc(g.id)+'" '+(g.id===group?'selected':'')+'>'+esc(g.name)+'</option>').join('')+'</select>'+cta('Проверить',()=>{
-try{let src=val('source'),dest=val('dest'),data=src.startsWith('{')||src.startsWith('[')?JSON.parse(src):null
-let items=data?(data.items||data):src.split(/\r?\n/).map(x=>{let [a,b]=x.split(/\t|;(?=(?:[^"]*"[^"]*")*[^"]*$)|\s+[—–-]\s+|,(?=(?:[^"]*"[^"]*")*[^"]*$)/,2).map(s=>s.trim().replace(/^"|"$/g,'').replaceAll('""','"'));return {a,b:b||lookup(a)}})
-let valid=items.filter(w=>typeof w.a==='string'&&typeof w.b==='string'&&w.a.trim()&&w.b.trim()),dup=valid.filter(w=>live().some(x=>norm(x.a)===norm(w.a)&&norm(x.b)===norm(w.b))).length
-if(!valid.length)return alert('Укажите слово и перевод для каждой строки.')
-if(confirm('Готово: '+valid.length+'. Совпадений: '+dup+'. Пропустить без перевода: '+(items.length-valid.length)+'?')){valid.forEach(w=>insert(w.a.trim(),w.b.trim(),dest?[dest]:[],String(w.context||'')));save();go(1);collection(dest)}
-}catch{alert('Проверьте формат файла')}}))}
+function parseImport(src){
+src=src.trim()
+if(/^[{\[]/.test(src)){let data=JSON.parse(src);return data.items||data}
+return src.split(/\r\n?|\n/).filter(x=>x.trim()).map(x=>{
+let sep=/\t|\s+[—–-]\s+/.exec(x)||/[;,](?=(?:[^"]*"[^"]*")*[^"]*$)/.exec(x)
+let clean=t=>t.trim().replace(/^"|"$/g,'').replaceAll('""','"')
+let a=clean(sep?x.slice(0,sep.index):x),b=sep?clean(x.slice(sep.index+sep[0].length)):lookup(a)
+return {a,b}
+})}
+function mergeImport(items,dest){
+let byPair=new Map(),count=0
+let key=(a,b)=>JSON.stringify([norm(a),norm(b)])
+for(let w of live()){byPair.set(key(w.a,w.b),w)}
+for(let item of items){
+let a=item.a.trim(),b=item.b.trim(),k=key(a,b),w=byPair.get(k)
+if(!w){w={a,b,id:id(),time:now(),context:String(item.context||''),groups:[]};B.words.push(w);count++}
+if(dest&&!w.groups.includes(dest))w.groups.push(dest)
+byPair.set(k,w)
+}
+return count}
+function imports(){
+modal('Импорт слов','<label>Коллекция<select id=dest><option value="">Без коллекции</option>'+B.groups.map(g=>'<option value="'+esc(g.id)+'" '+(g.id===group?'selected':'')+'>'+esc(g.name)+'</option>').join('')+'</select></label><label>TXT, CSV, TSV или JSON<input type=file id=wordfile></label><textarea id=source rows=4 placeholder="Или вставьте слова сюда"></textarea><div id=summary></div><button id=importNow class=cta disabled>Импортировать</button>')
+let source=$('#source'),dest=$('#dest'),summary=$('#summary'),button=$('#importNow'),file=$('#wordfile'),items=[]
+function preview(){
+button.disabled=true
+try{
+let rows=parseImport(source.value)
+items=rows.filter(w=>typeof w?.a==='string'&&typeof w.b==='string'&&w.a.trim()&&w.b.trim())
+summary.textContent='Готово: '+items.length+' · Пропущено: '+(rows.length-items.length)
+button.textContent='Импортировать · '+items.length
+button.disabled=!items.length
+}catch{summary.textContent='Не удалось разобрать файл. Проверьте формат.'}}
+source.oninput=preview
+file.onchange=async()=>{let f=file.files[0];if(!f)return
+button.disabled=true;summary.textContent='Читаю файл…'
+try{source.value=await f.text();preview()}catch{summary.textContent='Не удалось прочитать файл. Попробуйте вставить текст.'}}
+button.onclick=async()=>{
+let target=dest.value,old=B.words
+button.disabled=true
+try{B.words=old.map(w=>({...w,groups:[...w.groups]}))
+let count=mergeImport(items,target)
+await save()
+dlg.close();go(1);collection(target);toast('Новых карточек: '+count+' · Всего: '+members(target).length)
+}catch(e){B.words=old;button.disabled=false;summary.textContent='Ошибка импорта: '+e.message}}
+}
 function combine(x){
 let ids=new Map()
 for(let g of x.groups){let found=B.groups.find(h=>h.id===g.id||h.name===g.name);if(!found)B.groups.push(g);ids.set(g.id,found?.id||g.id)}
