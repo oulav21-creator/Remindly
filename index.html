@@ -111,7 +111,7 @@ h1,h2,.line,button{overflow-wrap:anywhere}
 nav .plus,nav .plus:hover{font:400 27px/1 Arial;background:var(--red);color:white;flex:none;width:46px;height:46px;border-radius:50%;padding:0;box-shadow:0 3px 8px #90301c28}
 .dashboard{height:auto;align-items:center}
 .dashboard section{width:100%}
-.dashboard section:only-child{grid-column:1/-1;max-width:510px;margin:auto}
+.dashboard section:only-of-type{grid-column:1/-1;max-width:510px;margin:auto}
 .dashboard .digits{flex:none;height:clamp(90px,22dvh,200px);max-height:none;justify-content:center;align-items:end;margin:12px 0}
 .dashboard .digits b{font-size:21px;color:var(--sub);font-weight:500}
 .dashboard .row button{font-size:14px;color:var(--sub)}
@@ -183,6 +183,54 @@ main.session{overflow:hidden}
  .dashboard .note .meaning{display:block;font-size:14px}
  .dashboard .note h3{font-size:26px}
  .dashboard .note button{padding:4px}
+}
+.week{display:none}
+@media(min-width:821px){
+ body:has(.dashboard) header,main:has(.dashboard){width:92%;max-width:1320px}
+ main:has(.dashboard){display:block;padding:clamp(20px,5dvh,64px) 0 clamp(16px,4dvh,56px)}
+ .dashboard{height:100%;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(min-content,1fr) auto;align-items:stretch;gap:clamp(20px,5dvh,60px) clamp(36px,6vw,104px)}
+ .dashboard section{gap:clamp(10px,2dvh,22px)}
+ .dashboard section:first-child{min-height:0}
+ .dashboard section:only-of-type{max-width:660px}
+ .dashboard .row{flex-wrap:nowrap}
+ .dashboard h1{font-size:clamp(32px,3vw,46px)}
+ .dashboard .digits{flex:1 1 0;min-height:90px;display:grid;grid-template-columns:auto auto;grid-template-rows:minmax(0,1fr);align-content:center;justify-content:start;gap:24px;margin:0}
+ .dashboard .digits svg{width:auto;max-width:100%;height:100%;max-height:clamp(100px,29dvh,340px);align-self:center}
+ .dashboard .digits b{align-self:center;font-size:clamp(22px,2.1vw,32px);line-height:1.15}
+ .dashboard .track i{max-width:17px}
+ .dashboard section>small{font-size:16px}
+ .dashboard .cta{margin:0;min-height:clamp(54px,8dvh,72px)}
+ .dashboard .note{flex:1;margin:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,1.8dvh,22px);padding:clamp(20px,3vw,44px)}
+ .dashboard .note .row{margin-bottom:auto}
+ .dashboard .note h3{font-size:clamp(36px,min(5vw,8dvh),78px);letter-spacing:-.04em}
+ .dashboard .meaning{font-size:clamp(20px,1.8vw,28px)}
+ .dashboard .note p{display:block;font:italic clamp(17px,1.5vw,23px)/1.4 Georgia,serif}
+ .dashboard .note .tools{margin-top:auto;flex-wrap:nowrap}
+ .dashboard .note .tools button{padding:10px 4px;min-height:44px}
+ .week{display:grid;grid-column:1/-1;grid-template-columns:1.4fr repeat(7,1fr);align-items:center;text-align:left;border-top:1px solid var(--line);border-radius:0;padding:clamp(16px,3dvh,36px) 0 0;gap:0}
+ .week:hover{background:transparent}
+ .week:hover b{color:var(--red)}
+ .week b{font-size:clamp(18px,1.5vw,24px);letter-spacing:-.5px}
+ .week span{display:grid;gap:6px;padding-left:clamp(12px,2vw,32px);border-left:1px solid var(--line);font-size:clamp(18px,1.65vw,26px);font-variant-numeric:tabular-nums}
+ .week small{font-weight:400;font-size:14px}
+ .week span:last-child small{color:var(--red);font-weight:600}
+ .week b small{display:block;margin-top:5px;letter-spacing:0}
+ .dashboard:has(section:only-of-type) section{grid-column:1/-1;width:min(100%,660px);margin:0;justify-self:center}
+}
+@media(min-width:821px) and (max-height:740px){
+ body:has(.dashboard){--top:68px}
+ main:has(.dashboard){padding:4dvh 0 3dvh}
+ .dashboard{row-gap:4dvh}
+ .dashboard .note{padding:clamp(16px,3.8dvh,28px)}
+ .dashboard .digits{min-height:70px}
+ .week{padding-top:2.5dvh}
+ .week span{gap:2px}
+}
+@media(min-width:821px) and (max-height:530px){
+ .week{display:none}
+ .dashboard{grid-template-rows:1fr;row-gap:0}
+ .dashboard .digits{min-height:46px}
+ .dashboard .note{gap:5px}
 }
 </style>
 <header><div class=brand>Remindly</div><nav></nav><button id=prefs aria-label="Настройки"></button></header><main>Загрузка…</main><dialog></dialog><div id=toast role=status></div>

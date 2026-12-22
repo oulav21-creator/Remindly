@@ -41,6 +41,16 @@ function addMenu(){
  function pick(camera){let dest=group;go(2);group=dest;filePick('image/*',photo,camera)}
  modal('Добавить',line('Слово или фразу','Ввести вручную',()=>edit())+line('Сделать фото','Распознать текст',()=>pick(true))+line('Выбрать снимок','Из фото на устройстве',()=>pick(false))+line('Галерея сканера','Сохранённые снимки',()=>{go(2);gallery()})+line('Вставить список','Из буфера обмена',()=>{imports();$('#source').focus()})+line('Импорт файла','TXT, CSV, TSV, JSON',imports))
 }
+function weekView(){
+ const days=Array.from({length:7},(_,i)=>{
+  let d=new Date()
+  d.setDate(d.getDate()+i-6)
+  return [day(d),{label:i===6?'Сегодня':d.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric'}),words:new Set()}]
+ })
+ const byDay=new Map(days)
+ for(let log of B.logs)if(!verbKey(log.k))byDay.get(day(log.t))?.words.add(base(log.k))
+ return btn('<b>За неделю<small>Слов за день</small></b>'+days.map(([,d])=>'<span><small>'+esc(d.label)+'</small>'+d.words.size+'</span>').join(''),()=>go(6),'week')
+}
 function home(){
  let n=new Set(today().filter(l=>!verbKey(l.k)).map(l=>base(l.k))).size,q=queue(),w=daily()
  let days=new Set(B.logs.map(l=>day(l.t))),d=new Date(),count=0
@@ -49,7 +59,7 @@ function home(){
  let first=!live().length
  let title=first?'Добавить первое слово':q.length?n?'Продолжить':'Начать занятие':'Повторить ещё'
  let intro=first?'Добавьте слово, и Remindly подскажет, когда его повторить.':q.length?'Карточек на сегодня · '+q.length:'На сегодня всё. Можно потренироваться ещё.'
- render('<div class="home dashboard"><section>'+row(head('Сегодня'),btn((count?count+' дн. подряд':'Прогресс')+ic(7),()=>go(6),''))+'<div class=digits>'+digits(n)+'<b>из '+cfg.goal+'<br>слов</b></div><div class=track>'+Array.from({length:24},(_,j)=>'<i class="'+(j<Math.round(24*n/cfg.goal)?'f':'')+'"></i>').join('')+'</div><small>'+intro+'</small>'+cta(title,()=>first?addMenu():q.length?study(q):drillWords(live()))+'</section>'+(cfg.widget?'<section>'+dailyView(w)+'</section>':'')+'</div>')
+ render('<div class="home dashboard"><section>'+row(head('Сегодня'),btn((count?count+' дн. подряд':'Прогресс')+ic(7),()=>go(6),''))+'<div class=digits>'+digits(n)+'<b>из '+cfg.goal+'<br>слов</b></div><div class=track>'+Array.from({length:24},(_,j)=>'<i class="'+(j<Math.round(24*n/cfg.goal)?'f':'')+'"></i>').join('')+'</div><small>'+intro+'</small>'+cta(title,()=>first?addMenu():q.length?study(q):drillWords(live()))+'</section>'+(cfg.widget?'<section>'+dailyView(w)+'</section>':'')+weekView()+'</div>')
 }
 function drillWords(ws){
  let list=ws.map(w=>'w:'+w.id+':0')
