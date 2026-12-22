@@ -74,16 +74,77 @@ let requestId=0,utterance,player,speechId=0
 const synth=window.speechSynthesis
 synth?.getVoices()
 const recordings=new Map()
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1
+let context,sourceNode
+function playback(){
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+}
+function wave(tone=false){
+let count=tone?16000:3200,buf=new ArrayBuffer(44+count*2),view=new DataView(buf)
+function tag(i,s){for(let j=0;j<s.length;j++)view.setUint8(i+j,s.charCodeAt(j))}
+tag(0,'RIFF');tag(8,'WAVEfmt ');tag(36,'data')
+for(let [pos,n] of [[4,36+count*2],[16,16],[24,22050],[28,44100],[40,count*2]])view.setUint32(pos,n,true)
+for(let [pos,n] of [[20,1],[22,1],[32,2],[34,16]])view.setUint16(pos,n,true)
+if(tone)for(let i=0;i<count;i++)view.setInt16(44+2*i,7000*Math.sin(2*Math.PI*(i<8000?440:660)*i/22050)*Math.sin(Math.PI*(i%8000)/8000),true)
+return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))
+}
+const quiet=wave(),chime=wave(true)
+function testSound(){
+playback()
+sourceNode?.stop();sourceNode=null;player?.pause();++speechId
+let audio=player=new Audio(chime)
+audio.controls=true
+let box=$('#audioCheck')
+box.replaceChildren(audio)
+audio.play().catch(()=>toast('Нажмите ▶ на плеере'))
+}
+function unlock(){
+playback()
+try{
+context??=new (window.AudioContext||window.webkitAudioContext)()
+context.resume().catch(()=>{})
+}catch{}
+}
 function listen(get){
-return '<div class=listen>'+btn('Слушать',()=>say(get()))+btn('▶ Запись',()=>recorded(get()))+'</div>'
+return '<div class=listen>'+btn('Слушать',()=>ios?spoken(get()):say(get()))+btn(ios?'Голос iOS':'▶ Запись',()=>ios?say(get()):spoken(get()))+'</div>'
+}
+function spoken(raw){
+let text=raw.trim()
+if(!text)return alert('Сначала введите слово')
+if(!cfg.googleVoice){
+if(!confirm('Для озвучки отправить слово или фразу в Google Переводчик? Разрешение можно отключить в настройках. Кнопка «Голос» использует системную речь.'))return say(text)
+cfg.googleVoice=true;save()
+}
+playback()
+let token=++speechId
+sourceNode?.stop();sourceNode=null;player?.pause();synth?.cancel()
+document.querySelectorAll('.speaker').forEach(x=>x.remove())
+let host=dlg.open?dlg:m,panel=document.createElement('div')
+panel.className='speaker'
+let audio=player=document.createElement('audio'),status=document.createElement('small')
+status.textContent='Загрузка…'
+audio.controls=true;audio.playsInline=true;audio.preload='auto'
+panel.append(status,audio)
+let target=host.querySelector('.listen')
+if(target)target.after(panel);else host.prepend(panel)
+let error=()=>{
+if(token!==speechId||!panel.isConnected)return
+status.textContent='Запись недоступна. Попробуйте системный голос.'
+if(/^[a-z'-]+$/i.test(text)&&!panel.querySelector('button'))panel.insertAdjacentHTML('beforeend',btn('Запись из словаря',()=>recorded(text)))
+}
+audio.onerror=error
+audio.onplaying=()=>status.textContent=text
+audio.src='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q='+encodeURIComponent(text)
+audio.play().catch(e=>{if(e.name==='NotAllowedError')status.textContent='Нажмите ▶ на плеере';else error()})
 }
 async function recorded(raw){
 let word=norm(raw)
 if(!word)return alert('Сначала введите слово')
-if(!/^[a-z'-]+$/.test(word))return alert('Для фраз используйте «Слушать». Словарные записи доступны для отдельных слов.')
+if(!/^[a-z'-]+$/.test(word))return alert('Для фраз используйте «Слушать». Записи доступны для отдельных слов.')
 if(!cfg.audioNet){if(!confirm('Искать записи произношения на dictionaryapi.dev? Сервис получит выбранное слово. Доступ можно отключить в настройках.'))return;cfg.audioNet=true;save()}
 let token=++speechId
-synth?.cancel();player?.pause()
+synth?.cancel();sourceNode?.stop();sourceNode=null;player?.pause()
+unlock()
 let host=dlg.open?dlg:m
 document.querySelectorAll('.speaker').forEach(x=>x.remove())
 let panel=document.createElement('div')
@@ -92,31 +153,64 @@ panel.innerHTML='<small>Загружаю запись…</small>'
 let target=host.querySelector('.listen')
 if(target)target.after(panel);else host.prepend(panel)
 let audio=player=document.createElement('audio')
-audio.controls=true;audio.preload='auto';audio.playsInline=true
-let status=panel.firstChild
-try{
-let url=recordings.get(word)
-if(!url){
-let response=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(word),{signal:AbortSignal.timeout(9000)})
-let data=await response.json()
-url=data.flatMap(x=>x.phonetics||[]).map(x=>x.audio?.startsWith('//')?'https:'+x.audio:x.audio||'').find(x=>x.startsWith('https://api.dictionaryapi.dev/'))
-if(!url)throw Error()
-recordings.set(word,url)
-}
-if(token!==speechId||!panel.isConnected)return
+audio.controls=true;audio.preload='auto';audio.playsInline=true;audio.muted=false
 panel.append(audio)
-audio.onplaying=()=>status.textContent=word
-audio.onerror=()=>status.textContent='Не удалось воспроизвести запись. Используйте «Слушать».'
+let status=panel.firstChild
+let current=()=>token===speechId&&panel.isConnected
+function play(url){
 audio.src=url
-try{await audio.play()}catch{status.textContent='Нажмите ▶ на плеере для воспроизведения'}
-}catch{status.textContent='Запись не найдена или нет сети. Используйте «Слушать».'}
+audio.onplaying=()=>status.textContent=word
+audio.onerror=()=>{recordings.delete(word);status.textContent='Ошибка загрузки аудио. Проверьте сеть или нажмите «Слушать».'}
+audio.play().catch(e=>{if(current())status.textContent=e.name==='NotAllowedError'?'Нажмите ▶ на плеере':'Не удалось запустить запись: '+e.name})
+}
+if(recordings.has(word))return play(recordings.get(word))
+audio.src=quiet
+let ready=audio.play().catch(()=>{})
+try{
+let ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),10000)
+let response=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(word),{signal:ctrl.signal})
+let data=await response.json()
+clearTimeout(timeout)
+let urls=data.flatMap(x=>x.phonetics||[]).map(x=>x.audio?.startsWith('//')?'https:'+x.audio:x.audio||'').filter(x=>x.startsWith('https://api.dictionaryapi.dev/'))
+if(!urls.length)throw Error()
+await ready
+for(let url of new Set(urls)){
+if(!current())return
+try{
+let ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),5000)
+let mp3=await fetch(url,{signal:ctrl.signal})
+if(!mp3.ok)continue
+let bytes=await mp3.arrayBuffer()
+clearTimeout(timeout)
+let buffer=await context.decodeAudioData(bytes.slice(0))
+if(!current())return
+let local=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}))
+if(recordings.size>=30){let key=recordings.keys().next().value;URL.revokeObjectURL(recordings.get(key));recordings.delete(key)}
+recordings.set(word,local)
+if(context.state!=='running')return play(local)
+audio.src=local
+let node=sourceNode=context.createBufferSource()
+node.buffer=buffer;node.connect(context.destination);node.start()
+status.textContent=word
+node.onended=()=>{if(sourceNode===node)sourceNode=null}
+return
+}catch{}
+}
+for(let url of new Set(urls)){
+if(!current())return
+try{audio.src=url;await audio.play();status.textContent=word;return}
+catch(e){if(e.name==='NotAllowedError'){status.textContent='Нажмите ▶ на плеере';return}}
+}
+throw Error()
+}catch{if(current()){audio.remove();status.textContent='Запись не найдена или нет сети. Используйте «Слушать».'}}
 }
 function say(s){
 s=s.trim()
 if(!s)return alert('Сначала введите слово')
 if(!synth||!window.SpeechSynthesisUtterance)return recorded(s)
 let token=++speechId,started=false
-player?.pause()
+playback()
+sourceNode?.stop();sourceNode=null;player?.pause()
 function failed(){
 if(token!==speechId||started)return
 started=true
@@ -126,9 +220,13 @@ else alert('Голос не запустился. Для отдельного с
 try{
 if(synth.pending||synth.speaking)synth.cancel()
 if(synth.paused)synth.resume()
+if(ios){
+let prime=player=new Audio(quiet)
+prime.playsInline=true;prime.play().catch(()=>{})
+}
 let u=utterance=new SpeechSynthesisUtterance(s)
 u.lang='en-US';u.rate=.9;u.volume=1
-if(!/iPhone|iPad|Android/i.test(navigator.userAgent)&&navigator.maxTouchPoints<2){
+if(ios){let voices=synth.getVoices().filter(v=>/^en[-_]/i.test(v.lang));let v=voices.find(x=>x.lang==='en-US'&&x.localService)||voices[0];if(v){u.voice=v;u.lang=v.lang}}else{
 let v=synth.getVoices().find(x=>x.localService&&x.lang==='en-US')
 if(v)u.voice=v
 }
