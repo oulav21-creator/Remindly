@@ -96,10 +96,16 @@ body:has(.reading[data-tone="4"]){--paper:#090909;--ink:#ddd;--sub:#aaa;--flat:#
 #pick .tools{flex-wrap:nowrap}#pick .tools button{min-height:44px;padding:8px;font-size:15px}
 .addSelection{background:var(--ink);color:var(--paper)}#translation{display:block;font-size:21px;margin:20px 0;overflow-wrap:anywhere}dialog h2{overflow-wrap:anywhere;max-width:78%}
 .reading #pick:not(:empty){bottom:-53px;height:52px}
-body{--paper:#f6f3eb;--ink:#1d1b18;--sub:#67635b;--flat:#eae6dc;--line:#d5cfc4;--red:#e43c22;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='184' height='184'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82 .5' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23888' filter='url(%23n)' opacity='.16' d='M0 0h184v184H0z'/%3E%3C/svg%3E")}
+body{--paper:#f6f3eb;--ink:#1d1b18;--sub:#67635b;--flat:#eae6dc;--line:#d5cfc4;--red:#e43c22;--grain:url("./paper.jpg");--sheet:linear-gradient(#fffaf3a8,#fffaf3a8)}
 body.dark{--paper:#1a1917;--flat:#2a2825;--ink:#faf6ec;--line:#45423c;--sub:#bcb6aa}
 body.plain,body:has(.reading[data-tone]:not([data-tone="0"])){--grain:none}
-body,dialog,.note,.practice,.study{background-image:var(--grain)}
+body{isolation:isolate}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--grain) center/670px;opacity:.88}
+body.dark::before{filter:invert(1) grayscale(1);opacity:.48}
+body.dark{--sheet:linear-gradient(#1b1918f0,#1b1918f0)}
+body.plain{--sheet:none}
+dialog,.note,.practice,.session .study:not(.pictured){background-image:var(--sheet),var(--grain);background-size:670px}
+
 body{--inset:env(safe-area-inset-top,0px);padding-top:var(--inset)}
 main,main.center,main.scan{height:calc(100dvh - var(--top) - var(--bottom) - var(--inset))}
 main.narrow,main:not([class]),main[class=""]{max-width:760px}
@@ -149,7 +155,7 @@ main.session{height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1f
 main.result{grid-template-rows:auto 1fr}.result section{align-self:center;display:grid;justify-items:center;gap:8px}
 @media(min-width:821px){main:has(.verbs){display:grid;align-content:safe center}.verbs{width:100%}}
 @media(max-width:820px){
-nav{background-image:var(--grain)}nav .plus{margin-inline:8px}
+nav{background-image:var(--sheet),var(--grain);background-size:670px}nav .plus{margin-inline:8px}
 .dashboard{justify-content:safe center;gap:clamp(16px,4dvh,40px);max-width:490px}
 .dashboard section:first-child{flex:none;min-height:0;gap:12px}
 .dashboard .digits{height:clamp(74px,17dvh,148px);margin:4px 0}
@@ -231,6 +237,10 @@ main.session{overflow:hidden}
  .dashboard{grid-template-rows:1fr;row-gap:0}
  .dashboard .digits{min-height:46px}
  .dashboard .note{gap:5px}
+}
+@media(max-width:820px) and (min-height:681px){
+ body{--drop:clamp(6px,calc(7dvh - 44px),20px);--top:calc(60px + var(--drop))}
+ header{padding-top:var(--drop)}
 }
 </style>
 <header><div class=brand>Remindly</div><nav></nav><button id=prefs aria-label="Настройки"></button></header><main>Загрузка…</main><dialog></dialog><div id=toast role=status></div>
