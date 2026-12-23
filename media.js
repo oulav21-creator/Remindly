@@ -1,11 +1,9 @@
 let photos=[],books=[],activePhoto,localDict={hello:'привет',world:'мир',book:'книга',journey:'путешествие','give up':'сдаваться',never:'никогда',opportunity:'возможность',achieve:'достигать',word:'слово',home:'дом',friend:'друг',cat:'кот',dog:'собака',house:'дом',time:'время',love:'любовь',water:'вода',day:'день',work:'работа',learn:'учиться'}
-function lookup(a){let x=norm(a);return live().find(w=>norm(w.a)===x)?.b||verbs.find(w=>w.slice(0,3).some(f=>f.split('/').includes(x)))?.[3]||localDict[x]}
+function lookup(a){let x=norm(a);return live().find(w=>norm(w.a)===x)?.b||lexicon.get(x)?.[0].b.split(',')[0]||verbs.find(w=>w.slice(0,3).some(f=>f.split('/').includes(x)))?.[3]||localDict[x]}
 async function translate(){
-let ticket=++requestId,a=val('en'),out=$('#ru');if(!a)return
+let a=val('en'),out=$('#ru');if(!a)return
 let b=lookup(a);if(b){out.value=b;return}
-if(!cfg.online){if(!confirm('Разрешить отправку выбранных слов и фраз в MyMemory для перевода? Бесплатный сервис имеет лимиты. Отключается в настройках.'))return;cfg.online=true;save()}
-out.placeholder='Перевожу…'
-try{let r=await fetch('https://api.mymemory.translated.net/get?langpair=en%7Cru&q='+encodeURIComponent(a)),data=await r.json();if(+data.responseStatus!==200||!data.responseData?.translatedText)throw Error();if(ticket===requestId&&$('#ru')===out&&val('en')===a){out.value=data.responseData.translatedText;out.placeholder='Перевод'}}catch{if(ticket===requestId){out.placeholder='Перевод недоступен. Введите вручную';alert('Сервис перевода недоступен. Попробуйте ещё раз.')}} }
+out.placeholder='Нет в словаре. Введи перевод';out.focus()}
 function load(src,key){if(window[key])return Promise.resolve();return new Promise((ok,no)=>{let s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(Error('Не удалось загрузить библиотеку'));document.head.append(s)})}
 function filePick(accept,cb,camera=false){let f=document.createElement('input');f.type='file';f.accept=accept;if(camera)f.capture='environment';f.onchange=()=>{if(f.files.length)cb(f.files[0])};f.click()}
 function purge(){let old=photos.length;if(cfg.ttl)photos=photos.filter(p=>p.pin||now()-p.t<cfg.ttl*DAY);if(old!==photos.length){if(!photos.includes(activePhoto))activePhoto=null;mediaSave();if(P===2&&!dlg.open)scan()}}
@@ -17,21 +15,21 @@ try{await load('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.j
 function photoText(p){render(row(back(),btn('Повторить OCR',()=>recognize(p)))+'<div class=frame><img src="'+esc(p.url)+'"></div><textarea rows=4 id=raw>'+esc(p.text)+'</textarea>'+btn('Применить правки',()=>{p.text=val('raw');mediaSave();photoText(p)})+passage(p.text),'center');bindText()}
 function gallery(){render(back()+head('Галерея')+empty(cfg.ttl?'Автоудаление через '+cfg.ttl+' дн. Закреплённые фото сохраняются.':'Автоудаление выключено')+'<div class=gallery>'+photos.map(p=>'<section><img src="'+esc(p.url)+'"'+act(()=>photoText(p))+'>'+tools(btn(p.pin?'Открепить':'Закрепить',()=>{p.pin=!p.pin;mediaSave();purge();gallery()}),btn('Удалить',()=>{if(confirm('Удалить фото из Remindly?')){photos=photos.filter(x=>x!==p);mediaSave();gallery()}}))+'</section>').join('')+'</div>')}
 function passage(t){return '<article class=reader style="font-size:'+cfg.font+'px">'+t.split(/([a-zA-Z]+(?:[’'-][a-zA-Z]+)*)/g).map((w,i)=>i%2?'<span>'+esc(w)+'</span>':esc(w)).join('')+'</article><div id=pick class=sticky>Нажмите слово или выделите фразу</div>'}
+function sentenceAround(text,i,len){
+ let before=text.slice(0,i),after=text.slice(i+len),end=after.search(/[.!?](?=\s|$)/)
+ return text.slice(Math.max(before.lastIndexOf('. '),before.lastIndexOf('! '),before.lastIndexOf('? '),before.lastIndexOf('\n'))+1,end<0?undefined:i+len+end+1).trim().slice(0,500)
+}
 function bindText(){let article=$('.reader'),pick=$('#pick'),first=null
 function choose(a){
 a=a.trim();if(!a)return
-let text=article.innerText,i=text.indexOf(a),context=text.slice(Math.max(0,i-60),i+a.length+80),answer=''
+let text=article.innerText,i=text.indexOf(a),context=sentenceAround(text,i,a.length),answer=lookup(a)||''
 function add(){edit(null,a,answer,context,false)}
 function showTranslation(){
 modal(a,'<output id=translation>Перевожу…</output>'+cta('Добавить',add))
 let out=$('#translation')
 answer=lookup(a)||''
 if(answer){out.textContent=answer;return}
-if(!cfg.online){if(!confirm('Отправлять выделенные слова и фразы в MyMemory для перевода?')){dlg.close();return}cfg.online=true;save()}
-fetch('https://api.mymemory.translated.net/get?langpair=en%7Cru&q='+encodeURIComponent(a)).then(r=>r.json()).then(data=>{
-if(+data.responseStatus!==200||!data.responseData?.translatedText)throw Error()
-answer=data.responseData.translatedText;out.textContent=answer
-}).catch(()=>out.textContent='Перевод недоступен. Попробуйте ещё раз.')
+out.textContent='В локальном словаре нет перевода. Можно добавить свой.'
 }
 pick.innerHTML=tools(btn('Перевести',showTranslation),btn('Добавить',add,'addSelection'))
 }
@@ -48,7 +46,7 @@ const bookName=b=>b.title||b.name.replace(/\.(txt|epub|fb2|pdf)$/i,'')
 function shelf(){
 let add=()=>filePick('.txt,.epub,.fb2,.pdf',bookFile)
 function manage(b){modal(bookName(b),btn('Выбрать обложку',()=>filePick('image/*',async f=>{b.cover=await thumb(f);await mediaSave();shelf()}))+btn('Удалить книгу',()=>{if(confirm('Удалить книгу? Карточки останутся.')){books=books.filter(x=>x!==b);mediaSave();shelf()}},'red'))}
-render(row(head('Мои книги'),'<small>'+books.length+' / 3</small>')+'<div class=shelves>'+books.map((b,i)=>{
+render(row(head('Мои книги'),btn('Истории',stories))+'<div class=shelves>'+books.map((b,i)=>{
 let title=esc(bookName(b)),percent=Math.floor(100*(b.pos+(b.offset||0)/Math.max(1,b.pages[b.pos].length))/b.pages.length)
 return '<section>'+btn('<span class=cover>'+(String(b.cover).startsWith('data:image/jpeg;base64,')?'<img alt="" src="'+esc(b.cover)+'">':'<span>'+title+'</span>')+'</span><b>'+title+'</b>',()=>read(b),'volume')+row('<small>'+(percent?percent+'%':'Начало')+'</small>',btn('•••',()=>manage(b),''))+'</section>'}).join('')+(books.length<3?btn('<span class="cover blank">＋</span><b>Добавить книгу</b>',add,'volume'):'')+'</div>'+empty('EPUB · PDF с текстом · FB2 · TXT'),'library')}
 async function bookFile(f){render(head('Читаю книгу…'));try{
@@ -91,6 +89,7 @@ function say(s){
  try{
   let voices=synth.getVoices().filter(v=>/^en[-_]/i.test(v.lang)&&v.localService)
   let v=voices.find(x=>x.lang==='en-US')||voices[0]
+  if(!v&&synth.getVoices().length)return toast('Нужен локальный английский голос устройства.')
   if(v)u.voice=v
   u.lang=v?.lang||'en-US';u.rate=.88;u.volume=1
   u.called=performance.now();speaking.add(u)

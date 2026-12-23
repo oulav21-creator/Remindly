@@ -242,6 +242,26 @@ main.session{overflow:hidden}
  body{--drop:clamp(6px,calc(7dvh - 44px),20px);--top:calc(60px + var(--drop))}
  header{padding-top:var(--drop)}
 }
+.lessonIntro{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:30px}
+.lessonIntro button{flex:none;padding:7px;font-size:13px;border:1px solid var(--line);border-radius:24px}
+.choices{max-height:42dvh;overflow:auto}
+.choices label{margin:0;color:var(--ink)}
+.choices input{flex:none}
+.drill .long,.phrase{font:normal clamp(21px,3.8vw,32px)/1.32 Georgia,serif;letter-spacing:-.4px}
+.drill p{margin:0}
+.drill .hear{font-size:24px}
+.drill #hint:empty{display:none}
+.drill input,.drill textarea{max-width:380px;color:var(--ink);background-color:var(--paper);text-align:center}
+.drill.pictured p{color:white}
+.drill .tools{width:100%;max-width:380px}
+.drill .tools button:nth-child(1){color:inherit}
+.drill button{min-height:40px}
+.drill #micro,.drill audio{max-width:100%}
+#micro{display:grid;justify-items:center;gap:8px}
+.story .reader{line-height:1.55}.story:not(.noMark) .learned{border-bottom:2px solid var(--red)}
+.story .sticky{bottom:0}
+@media(max-width:820px){.lessonIntro small{font-size:12px}.lessonIntro button{font-size:12px}.drill .long,.phrase{font-size:22px}}
+@media(max-height:700px){.session .drill{padding:10px;gap:5px}.drill .long,.phrase{font-size:19px}}
 </style>
-<header><div class=brand>Remindly</div><nav></nav><button id=prefs aria-label="Настройки"></button></header><main>Загрузка…</main><dialog></dialog><div id=toast role=status></div>
-<script src=verbs.js></script><script src=app.js></script><script src=media.js></script><script src=settings.js></script><script>start()</script></html>
+<header><div class=brand>Remindly<sup style="font-size:11px;letter-spacing:0"> 2.0</sup></div><nav></nav><button id=prefs aria-label="Настройки"></button></header><main>Загрузка…</main><dialog></dialog><div id=toast role=status></div>
+<script src=verbs.js></script><script src=app.js></script><script src=media.js></script><script src=settings.js></script><script src=content.js></script><script src=more.js></script><script src=learning.js></script><script src=stories.js></script><script>start()</script></html>
