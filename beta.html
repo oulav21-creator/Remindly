@@ -1,0 +1,1869 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Remindly 2.0</title><link rel=icon href="icon.png"><link rel=apple-touch-icon href="icon.png">
+<style>
+*{box-sizing:border-box}body{--paper:#fafaf8;--ink:#131313;--sub:#666;--line:#d6d6d1;--flat:#eeeee9;--red:#ed351b;margin:0;background:var(--paper);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif;transition:background .3s,color .3s}
+body.dark{--paper:#101010;--ink:#fafafa;--sub:#aaa;--line:#373737;--flat:#222;--red:#ff5037;color-scheme:dark}
+header,main{max-width:980px;width:calc(100% - 40px);margin:auto}header,.row,nav,button,.tools{display:flex;align-items:center;gap:12px}header,.row{justify-content:space-between}header{height:80px;border-bottom:1px solid var(--line)}.brand{font-size:30px;font-weight:800;letter-spacing:-1.6px}.brand:after{content:'.';color:var(--red)}button,input,textarea,select{font:inherit;color:inherit;background:transparent;border:0;padding:12px;border-radius:12px;max-width:100%}button{font-weight:550;cursor:pointer;justify-content:center;transition:.18s}button:hover,.soft{background:var(--flat)}button:active{transform:scale(.96)}button:disabled{opacity:.5}svg{width:23px;height:23px;flex:none}nav button{font-size:14px;color:var(--sub);padding:10px 6px}nav button.on,.red{color:var(--red)}.tools,.row{flex-wrap:wrap}.tools{gap:8px}.tools button{flex:1}
+main{padding:32px 0 64px;animation:enter .25s ease}h1,h2,h3,p{margin:0}h1{font-size:32px;letter-spacing:-1px}h2{font-size:22px;letter-spacing:-.6px;margin:24px 0 12px}h3{font-size:18px}p,small,.muted,label{color:var(--sub);line-height:1.55}small{font-size:14px}p{margin:12px 0}.line{display:flex;align-items:center;width:100%;text-align:left;border-bottom:1px dashed var(--line);border-radius:0;padding:16px 0;gap:12px;justify-content:space-between}.line>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.line small{display:block;font-weight:400}.line b{font-size:18px;letter-spacing:-.3px}.cta,.cta:hover{background:var(--ink);color:var(--paper);width:100%;border-radius:60px;padding:8px 9px 8px 22px;justify-content:space-between;min-height:56px;font-size:19px;margin:16px 0}.arrow{display:grid;place-items:center;background:var(--red);color:white;border-radius:50%;width:40px;height:40px}
+.home{display:grid;grid-template-columns:1fr 1fr;gap:56px}.digits{display:flex;align-items:flex-end;gap:16px;margin:28px 0}.digits svg{width:auto;height:auto;max-height:168px;max-width:70%}.digits b{font-size:24px;line-height:1.1;white-space:nowrap}.track{display:flex;gap:4px;margin:22px 0}.track i{flex:1;aspect-ratio:1;background:var(--line);border-radius:50%;max-width:14px}.track i.f{background:var(--red);animation:pop .35s both}.tiny{height:5px;width:23%;background:var(--line);border-radius:8px;overflow:hidden}.tiny i{display:block;height:100%;background:var(--ink)}.note{padding:16px;background:var(--flat);border-radius:16px;margin-top:20px;overflow-wrap:anywhere}
+input,textarea,select{background:var(--flat);width:100%;margin:6px 0;min-height:46px}input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--red)}dialog{width:min(440px,94%);background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:22px;border-radius:24px;max-height:90dvh}dialog::backdrop{background:#0007;backdrop-filter:blur(4px)}dialog h2{margin:0}label{display:block;margin:10px 0}.center{max-width:560px;margin:auto;text-align:center}.study{padding:40px 12px;min-height:234px;margin:24px 0;background:var(--flat);border-radius:24px;display:grid;place-items:center;overflow-wrap:anywhere;animation:flip .33s}.study strong{font-size:clamp(28px,6vw,48px);letter-spacing:-1px}.reader{max-width:700px;margin:24px auto;white-space:pre-wrap;overflow-wrap:anywhere;font:22px/1.8 Georgia}.reader span:hover,.selected{background:#ff543440}.reader span{cursor:pointer}.sticky{position:sticky;bottom:0;background:var(--paper);padding:8px 0}.scan{display:grid;align-content:center;min-height:calc(100dvh - 80px);padding:24px 0}.frame{background:var(--flat);border-radius:20px;position:relative;display:grid;place-items:center;min-height:26dvh;margin:24px auto;overflow:hidden}.frame svg{width:66px;height:66px}.frame img{max-width:100%;max-height:40dvh}.busy:after{content:'';position:absolute;left:0;right:0;height:2px;background:var(--red);animation:sweep 1.4s infinite alternate}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px}.gallery img{width:100%;height:130px;object-fit:cover;border-radius:12px}#toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:16px;z-index:10;pointer-events:none}#toast:empty{display:none}progress{accent-color:var(--red);width:100%}
+@keyframes enter{from{opacity:0;transform:translateY(7px)}}@keyframes flip{from{transform:perspective(900px) rotateY(65deg);opacity:.2}}@keyframes sweep{from{top:0}to{top:100%}}@keyframes pop{from{transform:scale(.2)}}
+@media(max-width:820px){header{height:64px}.brand{font-size:27px}nav{position:fixed;inset:auto 0 0;background:var(--paper);border-top:1px solid var(--line);height:calc(68px + env(safe-area-inset-bottom));padding:0 6px env(safe-area-inset-bottom);z-index:4;gap:0}nav button{font-size:10px;flex-direction:column;gap:5px;flex:1;min-width:0;padding:8px 0}.home{display:block}.digits{margin:20px 0}.digits svg{max-height:132px}.track{margin:16px 0}.tools button{padding:12px 8px;font-size:14px}body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}main{padding:24px 0}.scan{min-height:calc(100dvh - 132px - env(safe-area-inset-bottom))}.sticky{bottom:calc(68px + env(safe-area-inset-bottom))}h1{font-size:28px}.line{padding:14px 0}.line b{font-size:16px}.cta{font-size:17px}.center{width:100%}}
+.off *{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{--top:80px;--bottom:0px;height:100dvh;overflow:hidden;padding:0}
+header,main{max-width:1180px;width:min(92%,1180px)}header{height:var(--top)}
+main,main.center,main.scan{height:calc(100dvh - var(--top) - var(--bottom));min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(16px,3vh,36px) 0}
+main:has(.dashboard){display:grid;align-items:center}
+.dashboard{width:100%;gap:clamp(28px,5vw,70px);height:min(100%,760px);grid-template-columns:1fr 1fr}
+.dashboard section{display:flex;flex-direction:column;min-width:0;min-height:0;gap:clamp(10px,2vh,24px)}
+.dashboard .digits{flex:1;min-height:84px;align-items:center;justify-content:center;margin:0}
+.dashboard .digits svg{height:100%;max-height:min(32vh,310px);max-width:66%}
+.dashboard .digits b{font-size:clamp(22px,2.4vw,36px)}
+.dashboard .track,.dashboard .cta,.dashboard .note{margin:0}
+.dashboard .track{justify-content:space-between}
+.dashboard .line{padding:clamp(10px,2vh,24px) 8px;outline-offset:-3px;flex-shrink:0}
+.dashboard .note{margin-top:auto;padding:20px;display:grid;gap:10px}
+.note h3{font-size:clamp(20px,2vw,28px)}.note p{margin:0}.note button{padding:8px}.note .tools button{background:var(--paper);font-size:14px}
+.preview{min-height:0;overflow:auto}.preview:empty{display:none}
+.reminder{font-size:13px;padding:4px;color:var(--red)}
+button:focus:not(:focus-visible){outline:none}button:focus-visible{outline:2px solid var(--red);outline-offset:-3px}
+main.reading{display:grid;grid-template-rows:auto auto minmax(0,1fr) 44px;max-width:780px;padding:10px 0;gap:8px;overflow:hidden}
+.booktop{display:flex;align-items:center;justify-content:space-between;gap:6px}.booktop button,#foot button{font-size:14px;padding:10px}
+.bookname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;color:var(--sub);font-size:13px}
+#paper{position:relative;margin:0 0 52px;min-height:0;touch-action:pan-y}
+.reading .reader{margin:0;max-width:none;line-height:1.55}
+.reading #pick{position:absolute;bottom:-52px;height:46px;width:100%;padding:0;display:grid;align-items:center;font-size:14px;color:var(--sub);border-top:1px dashed var(--line)}
+.reading #pick .row{flex-wrap:nowrap}.reading #pick b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.reading #pick button{flex:none;padding:10px;font-size:13px}
+#foot .row{flex-wrap:nowrap}#foot button:first-child,#foot button:last-child{padding:8px 18px;font-size:20px}
+@media(max-width:820px){
+body{--top:60px;--bottom:calc(66px + env(safe-area-inset-bottom))}
+nav{height:var(--bottom)}main,header{width:calc(100% - 32px)}
+main:has(.dashboard){padding:12px 0}
+.dashboard{height:100%;display:flex;flex-direction:column;gap:12px;max-width:530px;margin:auto}
+.dashboard section{gap:10px}.dashboard section:first-child{flex:1;min-height:232px}.dashboard section+section{flex:none;gap:6px}
+.dashboard .digits{justify-content:flex-start;min-height:55px;max-height:22dvh}
+.dashboard .digits svg{max-height:100%}.dashboard .line{padding:9px 4px;line-height:1.3}
+.dashboard .preview{display:none}.dashboard .note{padding:10px 12px;gap:4px}
+.note h3{font-size:17px}.note button,.note .tools button{font-size:12px;padding:6px}.note p{font-size:13px}
+.dashboard .cta{min-height:46px;padding:6px 6px 6px 16px}.dashboard .arrow{width:34px;height:34px}
+.dashboard .tools button{padding:9px 4px}.dashboard .row button{padding:6px}
+.dashboard .track i{max-width:12px}.dashboard .row{flex-wrap:nowrap}
+.booktop button{padding:9px 7px}.sticky{bottom:0}
+}
+@media(max-height:730px){.dashboard .line{padding:6px}.dashboard .note{padding:8px;gap:4px}.dashboard .note p,.dashboard .preview{display:none}.dashboard section,.dashboard{gap:6px}.dashboard .digits{min-height:48px}.dashboard section:first-child{min-height:210px}.dashboard .line small{font-size:12px}.dashboard .tools button{padding:7px 4px}}
+@media(max-height:560px){body:has(.reading){--top:0px;--bottom:0px}body:has(.reading) header{display:none}.reading .bookname{display:none}main.reading{grid-template-rows:auto minmax(0,1fr) 44px}}
+.cleanup{margin:20px 0 8px;outline-offset:-3px}
+.credit{text-align:center;opacity:.5;font-size:14px;padding:32px 0 12px}
+.library{max-width:920px}.shelves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,48px);margin:32px 0;align-items:start}
+.volume{display:grid;width:100%;padding:0;text-align:left;grid-template-columns:100%;gap:16px;justify-items:start;overflow-wrap:anywhere}
+.volume:hover{background:none}.volume:hover .cover{transform:translateY(-3px)}
+.cover{position:relative;width:100%;aspect-ratio:2/3;background:#242527;color:#fff;display:grid;place-items:center;overflow:hidden;border-radius:4px 10px 10px 4px;box-shadow:0 12px 19px -10px #0007;transition:.2s}
+.cover span{font:600 clamp(17px,2.4vw,30px)/1.15 Georgia;text-align:center;padding:16px;max-height:90%;overflow:hidden;overflow-wrap:anywhere}
+.cover:not(.blank):after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0004,transparent 2%,#fff2 4%,#0002 6%,transparent 9%)}
+.shelves section:nth-child(2) .cover{background:#a23720}.shelves section:nth-child(3) .cover{background:#254c5c}
+.cover img{position:absolute;width:100%;height:100%;object-fit:contain}
+.cover.blank{color:var(--red);background:var(--flat);border:1px dashed var(--sub);box-shadow:none;font-size:42px}
+.shelves .row button{padding:8px}.shelves b{line-height:1.35}
+body:has(.reading) header{display:none}
+main.reading{height:100dvh;width:min(90%,800px);max-width:none;grid-template-rows:40px minmax(0,1fr) 42px;gap:12px;padding:max(8px,env(safe-area-inset-top)) 0 max(8px,env(safe-area-inset-bottom))}
+.reading #paper{margin:0}.reading .reader{line-height:1.58}
+.booktop span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--sub)}
+.booktop button{flex:none;padding:8px 0}.reading #pick:empty{display:none}
+.reading #pick{bottom:-54px;z-index:2;height:48px}.reading #pick .row{padding:0 4px}
+#foot button{background:none;color:var(--sub)}
+.verbs{max-width:720px;margin:auto}.practice{margin:24px 0;padding:24px;background:var(--flat);border-radius:20px}.practice .digits{margin:18px 0}.practice svg{max-height:120px}.practice .cta{margin-bottom:0}.practice small{letter-spacing:1.5px;font-weight:600}.verbs .line{padding:18px 4px}
+@media(min-width:850px){.verbs{display:grid;max-width:960px;grid-template-columns:1fr 1fr;gap:36px 64px}.verbs>.row{grid-column:1/-1}.practice{margin:0}.verbs section+section{align-self:center}}
+@media(max-width:640px){.shelves{grid-template-columns:repeat(2,minmax(0,1fr));margin:20px 0}.volume{gap:12px;font-size:15px}.practice{padding:16px;margin:12px 0}.practice .digits svg{max-height:12dvh}.verbs .line{padding:12px 4px}.verbs .row button{font-size:13px}}
+body:has(.reading[data-tone="1"]){--paper:#fff;--ink:#131313;--sub:#585858;--flat:#eee}
+body:has(.reading[data-tone="2"]){--paper:#f6e8cb;--ink:#432e1f;--sub:#755a42;--flat:#e8d6b3}
+body:has(.reading[data-tone="3"]){--paper:#36383b;--ink:#e7e5df;--sub:#bfc3cc;--flat:#4b4c50}
+body:has(.reading[data-tone="4"]){--paper:#090909;--ink:#ddd;--sub:#aaa;--flat:#202020}
+.reading .reader{font-family:var(--face)}
+.reading .booktop{gap:4px}.reading .booktop span{flex:1;text-align:center}.reading .booktop button{min-width:40px;height:40px;font-size:16px}
+#ribbon svg{width:24px;height:32px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+#ribbon[aria-pressed=true] svg{fill:var(--red);stroke:var(--red);transform:translateY(-3px)}
+.appearance{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:16px}
+.appearance label,.appearance input{margin:0}.appearance input{padding:0;min-height:24px;accent-color:var(--red)}
+.sizebar,.tones{display:flex;align-items:center;justify-content:space-between}
+.sizebar button{background:var(--flat);width:64px}.sizebar output{font-variant-numeric:tabular-nums}
+.tones .swatch{flex-direction:column;gap:8px;font-size:11px;padding:4px 0;background:none;min-width:0;flex:1}
+.swatch i{width:32px;height:32px;border-radius:50%;border:1px solid #8889;background:linear-gradient(90deg,white 50%,#161616 50%)}
+.swatch:nth-child(2) i{background:white}.swatch:nth-child(3) i{background:#f6e8cb}.swatch:nth-child(4) i{background:#36383b}.swatch:nth-child(5) i{background:#090909}
+.swatch[aria-pressed=true] i{outline:2px solid var(--red);outline-offset:3px}
+#sample{text-align:center;padding:12px 0;overflow-wrap:anywhere}
+
+.listen{display:flex;gap:8px;justify-content:center;margin:8px 0;max-width:100%}.listen button{padding:10px;font-size:14px;min-height:44px}
+.speaker{display:grid;min-width:0;width:100%;gap:6px}.speaker audio{width:100%;height:44px}
+#pick .tools{flex-wrap:nowrap}#pick .tools button{min-height:44px;padding:8px;font-size:15px}
+.addSelection{background:var(--ink);color:var(--paper)}#translation{display:block;font-size:21px;margin:20px 0;overflow-wrap:anywhere}dialog h2{overflow-wrap:anywhere;max-width:78%}
+.reading #pick:not(:empty){bottom:-53px;height:52px}
+body{--paper:#f6f3eb;--ink:#1d1b18;--sub:#67635b;--flat:#eae6dc;--line:#d5cfc4;--red:#e43c22;--grain:url("./paper.jpg");--sheet:linear-gradient(#fffaf3a8,#fffaf3a8)}
+body.dark{--paper:#1a1917;--flat:#2a2825;--ink:#faf6ec;--line:#45423c;--sub:#bcb6aa}
+body.plain,body:has(.reading[data-tone]:not([data-tone="0"])){--grain:none}
+body{isolation:isolate}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--grain) center/670px;opacity:.88}
+body.dark::before{filter:invert(1) grayscale(1);opacity:.48}
+body.dark{--sheet:linear-gradient(#1b1918f0,#1b1918f0)}
+body.plain{--sheet:none}
+dialog,.note,.practice,.session .study:not(.pictured){background-image:var(--sheet),var(--grain);background-size:670px}
+
+body{--inset:env(safe-area-inset-top,0px);padding-top:var(--inset)}
+main,main.center,main.scan{height:calc(100dvh - var(--top) - var(--bottom) - var(--inset))}
+main.narrow,main:not([class]),main[class=""]{max-width:760px}
+main:has(.dashboard),main:has(.verbs){max-width:1040px}
+header{max-width:1080px}
+h1,h2,.line,button{overflow-wrap:anywhere}
+.line{padding-inline:4px;min-height:48px}
+.line small:empty{display:none}
+nav .plus,nav .plus:hover{font:400 27px/1 Arial;background:var(--red);color:white;flex:none;width:46px;height:46px;border-radius:50%;padding:0;box-shadow:0 3px 8px #90301c28}
+.dashboard{height:auto;align-items:center}
+.dashboard section{width:100%}
+.dashboard section:only-of-type{grid-column:1/-1;max-width:510px;margin:auto}
+.dashboard .digits{flex:none;height:clamp(90px,22dvh,200px);max-height:none;justify-content:center;align-items:end;margin:12px 0}
+.dashboard .digits b{font-size:21px;color:var(--sub);font-weight:500}
+.dashboard .row button{font-size:14px;color:var(--sub)}
+.dashboard .note,.practice,.study{background-color:color-mix(in srgb,var(--paper),white 47%);box-shadow:0 10px 24px -16px #392d1a42,0 1px 3px #31231317; border:1px solid #82755d25}
+.dark .note,.dark .practice,.dark .study{background-color:var(--flat)}
+.dashboard .note{gap:16px;padding:clamp(18px,3vw,36px);border-radius:8px}
+.note .row small,.practice>small{font:600 12px ui-monospace,monospace;letter-spacing:1.6px}
+.note h3{font:normal clamp(34px,4vw,54px)/1.05 Georgia;letter-spacing:-1px}
+.note .meaning{font-size:20px}
+.note .tools button{min-height:42px}
+.note .tools button:last-child{background:var(--ink);color:var(--paper)}
+#matches{margin-top:12px}
+#matches:empty{display:none}
+summary{cursor:pointer;padding:16px 0;font-weight:600}
+dialog>.row:first-child{margin-bottom:14px}
+#art{margin-top:10px}#art>.tools+button{font-size:14px;color:var(--sub)}
+.mini{width:100%;height:100px;object-fit:cover;border-radius:12px;margin-top:8px}
+body:has(.session),body:has(.reading){padding-top:0}
+body:has(.session) header{display:none}
+main.session{height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:14px;max-width:620px;padding:max(12px,env(safe-area-inset-top)) 0 max(18px,env(safe-area-inset-bottom))}
+.session progress{height:6px}
+.session .row{flex-wrap:nowrap;gap:4px}
+.session .row button{padding:10px 4px;font-size:14px}
+.session .cta,.session .study{margin:0}
+.session .tools{flex-wrap:nowrap;gap:6px}
+.session .tools button{min-height:54px;padding-inline:3px}
+.session .tools button:first-child{color:var(--red)}
+.session .tools button:nth-child(3){background:var(--ink);color:var(--paper)}
+.session .study{overflow:auto;min-height:0;align-content:safe center;padding:18px;gap:14px;grid-template-columns:minmax(0,1fr);background-position:center;background-size:184px}
+.study.pictured{background-size:cover;color:white;text-shadow:0 1px 6px #0009}
+.pictured small{color:white}.pictured button{color:#191919;background:#fff}
+.study .listen{margin:0}.original,.sentence{font-size:20px}
+.sentence{font-weight:500;padding:8px}
+.example{margin-bottom:16px}.example .line{padding:6px 0;border:0}
+main.result{grid-template-rows:auto 1fr}.result section{align-self:center;display:grid;justify-items:center;gap:8px}
+@media(min-width:821px){main:has(.verbs){display:grid;align-content:safe center}.verbs{width:100%}}
+@media(max-width:820px){
+nav{background-image:var(--sheet),var(--grain);background-size:670px}nav .plus{margin-inline:8px}
+.dashboard{justify-content:safe center;gap:clamp(16px,4dvh,40px);max-width:490px}
+.dashboard section:first-child{flex:none;min-height:0;gap:12px}
+.dashboard .digits{height:clamp(74px,17dvh,148px);margin:4px 0}
+.dashboard .digits b{font-size:17px}
+.dashboard .note{gap:9px;padding:16px}
+.note h3{font-size:32px}.note .meaning{font-size:17px}
+.note .tools button{font-size:13px}
+dialog{padding:18px;max-height:88dvh}
+}
+@media(max-height:740px){
+.dashboard section:first-child,.dashboard .note{gap:6px}.dashboard .note{padding:10px 14px}
+.dashboard .digits{height:12dvh}.dashboard{gap:14px}.dashboard .note p{display:none}
+.session .study{gap:7px}.session .row button{font-size:13px}.session .row small{font-size:12px}
+}
+@media(max-width:820px) and (max-height:600px){.dashboard .digits,.dashboard .note .meaning{display:none}.dashboard .note{gap:3px}}
+@media(max-width:820px) and (orientation:landscape){.dashboard{display:grid;grid-template-columns:1fr 1fr;max-width:none}.dashboard .digits,.dashboard .track{display:none}}
+
+main.session{overflow:hidden}
+.session .study{animation:none}
+.study .sentence{line-height:1.35}
+@media(max-width:820px) and (max-height:680px){
+ main:has(.verbs),main.narrow{padding:8px 0}
+ .verbs .line{padding:6px 2px}
+ .verbs .practice{padding:10px 14px;margin:6px 0}
+ .verbs .digits{margin:4px 0}.verbs .digits svg{height:48px}
+ .verbs p{margin:4px 0;font-size:14px}
+ .verbs .cta{margin-top:5px;min-height:44px;padding:4px 6px 4px 15px}
+ .verbs .arrow{width:34px;height:34px}
+ main.narrow:has(.credit) .line{padding:6px 0;min-height:42px}
+ .credit{padding:8px 0}
+ .dashboard .note .meaning{display:block;font-size:14px}
+ .dashboard .note h3{font-size:26px}
+ .dashboard .note button{padding:4px}
+}
+.week{display:none}
+@media(min-width:821px){
+ body:has(.dashboard) header,main:has(.dashboard){width:92%;max-width:1320px}
+ main:has(.dashboard){display:block;padding:clamp(20px,5dvh,64px) 0 clamp(16px,4dvh,56px)}
+ .dashboard{height:100%;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(min-content,1fr) auto;align-items:stretch;gap:clamp(20px,5dvh,60px) clamp(36px,6vw,104px)}
+ .dashboard section{gap:clamp(10px,2dvh,22px)}
+ .dashboard section:first-child{min-height:0}
+ .dashboard section:only-of-type{max-width:660px}
+ .dashboard .row{flex-wrap:nowrap}
+ .dashboard h1{font-size:clamp(32px,3vw,46px)}
+ .dashboard .digits{flex:1 1 0;min-height:90px;display:grid;grid-template-columns:auto auto;grid-template-rows:minmax(0,1fr);align-content:center;justify-content:start;gap:24px;margin:0}
+ .dashboard .digits svg{width:auto;max-width:100%;height:100%;max-height:clamp(100px,29dvh,340px);align-self:center}
+ .dashboard .digits b{align-self:center;font-size:clamp(22px,2.1vw,32px);line-height:1.15}
+ .dashboard .track i{max-width:17px}
+ .dashboard section>small{font-size:16px}
+ .dashboard .cta{margin:0;min-height:clamp(54px,8dvh,72px)}
+ .dashboard .note{flex:1;margin:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,1.8dvh,22px);padding:clamp(20px,3vw,44px)}
+ .dashboard .note .row{margin-bottom:auto}
+ .dashboard .note h3{font-size:clamp(36px,min(5vw,8dvh),78px);letter-spacing:-.04em}
+ .dashboard .meaning{font-size:clamp(20px,1.8vw,28px)}
+ .dashboard .note p{display:block;font:italic clamp(17px,1.5vw,23px)/1.4 Georgia,serif}
+ .dashboard .note .tools{margin-top:auto;flex-wrap:nowrap}
+ .dashboard .note .tools button{padding:10px 4px;min-height:44px}
+ .week{display:grid;grid-column:1/-1;grid-template-columns:1.4fr repeat(7,1fr);align-items:center;text-align:left;border-top:1px solid var(--line);border-radius:0;padding:clamp(16px,3dvh,36px) 0 0;gap:0}
+ .week:hover{background:transparent}
+ .week:hover b{color:var(--red)}
+ .week b{font-size:clamp(18px,1.5vw,24px);letter-spacing:-.5px}
+ .week span{display:grid;gap:6px;padding-left:clamp(12px,2vw,32px);border-left:1px solid var(--line);font-size:clamp(18px,1.65vw,26px);font-variant-numeric:tabular-nums}
+ .week small{font-weight:400;font-size:14px}
+ .week span:last-child small{color:var(--red);font-weight:600}
+ .week b small{display:block;margin-top:5px;letter-spacing:0}
+ .dashboard:has(section:only-of-type) section{grid-column:1/-1;width:min(100%,660px);margin:0;justify-self:center}
+}
+@media(min-width:821px) and (max-height:740px){
+ body:has(.dashboard){--top:68px}
+ main:has(.dashboard){padding:4dvh 0 3dvh}
+ .dashboard{row-gap:4dvh}
+ .dashboard .note{padding:clamp(16px,3.8dvh,28px)}
+ .dashboard .digits{min-height:70px}
+ .week{padding-top:2.5dvh}
+ .week span{gap:2px}
+}
+@media(min-width:821px) and (max-height:530px){
+ .week{display:none}
+ .dashboard{grid-template-rows:1fr;row-gap:0}
+ .dashboard .digits{min-height:46px}
+ .dashboard .note{gap:5px}
+}
+@media(max-width:820px) and (min-height:681px){
+ body{--drop:clamp(6px,calc(7dvh - 44px),20px);--top:calc(60px + var(--drop))}
+ header{padding-top:var(--drop)}
+}
+.lessonIntro{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:30px}
+.lessonIntro button{flex:none;padding:7px;font-size:13px;border:1px solid var(--line);border-radius:24px}
+.choices{max-height:42dvh;overflow:auto}
+.choices label{margin:0;color:var(--ink)}
+.choices input{flex:none}
+.drill .long,.phrase{font:normal clamp(21px,3.8vw,32px)/1.32 Georgia,serif;letter-spacing:-.4px}
+.drill p{margin:0}
+.drill .hear{font-size:24px}
+.drill #hint:empty{display:none}
+.drill input,.drill textarea{max-width:380px;color:var(--ink);background-color:var(--paper);text-align:center}
+.drill.pictured p{color:white}
+.drill .tools{width:100%;max-width:380px}
+.drill .tools button:nth-child(1){color:inherit}
+.drill button{min-height:40px}
+.drill #micro,.drill audio{max-width:100%}
+#micro{display:grid;justify-items:center;gap:8px}
+.story .reader{line-height:1.55}.story:not(.noMark) .learned{border-bottom:2px solid var(--red)}
+.story .sticky{bottom:0}
+@media(max-width:820px){.lessonIntro small{font-size:12px}.lessonIntro button{font-size:12px}.drill .long,.phrase{font-size:22px}}
+@media(max-height:700px){.session .drill{padding:10px;gap:5px}.drill .long,.phrase{font-size:19px}}
+</style>
+<header><div class=brand>Remindly<sup style="font-size:11px;letter-spacing:0"> 2.0</sup></div><nav></nav><button id=prefs aria-label="Настройки"></button></header><main>Загрузка…</main><dialog></dialog><div id=toast role=status></div>
+<script>
+const verbs=`be was/were been быть
+have had had иметь
+do did done делать
+say said said сказать
+go went gone идти
+get got got/gotten получать
+make made made создавать
+know knew known знать
+think thought thought думать
+take took taken брать
+see saw seen видеть
+come came come приходить
+find found found находить
+give gave given давать
+tell told told рассказывать
+feel felt felt чувствовать
+become became become становиться
+leave left left покидать
+put put put класть
+mean meant meant значить
+keep kept kept хранить
+let let let позволять
+begin began begun начинать
+show showed shown/showed показывать
+hear heard heard слышать
+run ran run бежать
+bring brought brought приносить
+write wrote written писать
+sit sat sat сидеть
+stand stood stood стоять
+lose lost lost терять
+pay paid paid платить
+meet met met встречать
+set set set устанавливать
+learn learnt/learned learnt/learned учить
+lead led led вести
+understand understood understood понимать
+speak spoke spoken говорить
+read read read читать
+spend spent spent тратить
+grow grew grown расти
+win won won побеждать
+buy bought bought покупать
+send sent sent отправлять
+build built built строить
+fall fell fallen падать
+cut cut cut резать
+sell sold sold продавать
+break broke broken ломать
+choose chose chosen выбирать
+drive drove driven водить
+wear wore worn носить
+eat ate eaten есть
+teach taught taught преподавать
+catch caught caught ловить
+draw drew drawn рисовать
+deal dealt dealt иметь дело
+fight fought fought сражаться
+throw threw thrown бросать
+hold held held держать
+rise rose risen подниматься
+forget forgot forgotten забывать
+hit hit hit ударять
+lie lay lain лежать
+lay laid laid класть
+sleep slept slept спать
+shake shook shaken трясти
+fly flew flown летать
+drink drank drunk пить
+sing sang sung петь
+ride rode ridden ехать верхом
+wake woke woken просыпаться
+hide hid hidden прятать
+beat beat beaten бить
+hurt hurt hurt причинять боль
+cost cost cost стоить
+fit fit/fitted fit/fitted подходить
+feed fed fed кормить
+hang hung hung вешать
+shut shut shut закрывать
+spread spread spread распространять
+stick stuck stuck приклеивать
+strike struck struck ударять
+blow blew blown дуть
+swim swam swum плавать
+ring rang rung звонить
+bear bore borne/born нести
+bend bent bent сгибать
+bite bit bitten кусать
+burn burnt/burned burnt/burned гореть
+dream dreamt/dreamed dreamt/dreamed мечтать
+lend lent lent одалживать
+steal stole stolen красть
+sweep swept swept подметать
+tear tore torn рвать
+forgive forgave forgiven прощать
+freeze froze frozen замерзать
+seek sought sought искать
+quit quit quit бросать
+shoot shot shot стрелять`.split('\n').map(x=>{let [a,b,c,...r]=x.split(' ');return [a,b,c,r.join(' ')]})
+const DAY=86400000
+// FSRS 4.5: stability in days, difficulty 1..10. Relearn steps are in minutes.
+function schedule(prev,g,retention,now=Date.now()){
+const w=[.4072,1.1829,3.1262,15.4722,7.2102,.5316,1.0651,.0234,1.616,-.1544,1.0824,1.9813,.0953,.2975,2.2042,.2407,2.9466]
+let d=w[4]-(g-3)*w[5],s=w[g-1]
+if(prev){
+let {d:D,s:S,last}=prev,R=(1+19/81*Math.max(0,now-last)/DAY/S)**(-.5)
+d=w[7]*w[4]+(1-w[7])*(D-w[6]*(g-3))
+s=g===1?Math.min(S,w[11]*D**(-w[12])*((S+1)**w[13]-1)*Math.exp(w[14]*(1-R))):S*(1+Math.exp(w[8])*(11-D)*S**w[9]*Math.expm1(w[10]*(1-R))*(g===2?w[15]:g===4?w[16]:1))
+}
+let days=Math.max(1,Math.round(s*81/19*((retention/100)**(-2)-1)))
+return {d:Math.min(10,Math.max(1,d)),s,last:now,due:now+(g===1?60000:!prev&&g===2?600000:days*DAY),g,n:(prev?.n||0)+1}
+}
+
+// A short scene per verb. The same complement keeps the form change visible.
+const scenes=`at home|дома|быть|был
+a chance|шанс|иметь|имел
+the dishes||мыть посуду|помыл посуду
+hello||здороваться|поздоровался
+to the bank|в банк|ходить|сходил
+a message|сообщение|получать|получил
+a plan|план|составлять|составил
+the truth|правду|знать|знал
+about it|об этом|думать|думал
+a photo||фотографировать|сделал фото
+that film|этот фильм|смотреть|посмотрел
+here|сюда|приходить|пришёл
+a job|работу|находить|нашёл
+her flowers|ей цветы|дарить|подарил
+a joke|шутку|рассказывать|рассказал
+this way|так|чувствовать себя|чувствовал себя
+a coach|тренером|становиться|стал
+the office|из офиса|уходить|ушёл
+the keys here|ключи сюда|класть|положил
+it||говорить это всерьёз|говорил это всерьёз
+my promise|обещание|держать|сдержал
+him in|его внутрь|впускать|впустил
+the lesson|урок|начинать|начал
+my ticket|билет|показывать|показал
+that sound|этот звук|слышать|слышал
+a mile|милю|пробегать|пробежал
+lunch|обед|приносить|принёс
+a letter|письмо|писать|написал
+by the window|у окна|сидеть|сидел
+in line|в очереди|стоять|стоял
+my keys|ключи|терять|потерял
+the bill|счёт|оплачивать|оплатил
+her|её|встречать|встретил
+the alarm|будильник|ставить|поставил
+a new word|новое слово|учить|выучил
+the team|команду|возглавлять|возглавлял
+the rules|правила|понимать|понял
+to the manager|с менеджером|говорить|поговорил
+the news|новости|читать|прочитал
+a day here|здесь день|проводить|провёл
+tomatoes|помидоры|выращивать|вырастил
+the race|гонку|выигрывать|выиграл
+a ticket|билет|покупать|купил
+an email|письмо|отправлять|отправил
+a house|дом|строить|построил
+asleep||засыпать|заснул
+the bread|хлеб|резать|нарезал
+a car|машину|продавать|продал
+a glass|стакан|разбивать|разбил
+a seat|место|выбирать|выбрал
+a truck|грузовик|водить|водил
+this coat|это пальто|носить|носил
+sushi|суши|есть|ел
+English|английский|преподавать|преподавал
+a fish|рыбу|ловить|поймал
+a map|карту|рисовать|нарисовал
+with this problem|с этой проблемой|справляться|справился
+for my rights|за свои права|бороться|боролся
+the ball|мяч|бросать|бросил
+her hand|её за руку|держать|держал
+early|рано|вставать|встал
+my password|пароль|забывать|забыл
+the target|в цель|попадать|попал
+on the grass|на траве|лежать|лежал
+the table||накрывать на стол|накрыл на стол
+well||хорошо спать|хорошо спал
+the bottle|бутылку|встряхивать|встряхнул
+to Rome|в Рим|летать|летал
+tea|чай|пить|пил
+this song|эту песню|петь|пел
+a horse|верхом|ездить|ездил
+up early|рано|просыпаться|проснулся
+the gift|подарок|прятать|спрятал
+my record|свой рекорд|бить|побил
+my knee|колено|ушибать|ушиб
+ten dollars|десять долларов|стоить|стоил
+me||подходить мне|подошёл мне
+the cat|кота|кормить|покормил
+a picture|картину|вешать|повесил
+the door|дверь|закрывать|закрыл
+the news|новость|распространять|распространил
+a note on the fridge|записку на холодильник|приклеивать|приклеил
+a match|спичку|зажигать|зажёг
+out the candles|свечи|задувать|задул
+in the sea|в море|плавать|плавал
+the bell|в колокольчик|звонить|позвонил
+the cost|расходы|нести|понёс
+the wire|проволоку|сгибать|согнул
+my lip|губу|кусать|прикусил
+the toast||сжигать тост|сжёг тост
+about Paris|о Париже|мечтать|мечтал
+him money|ему денег|одалживать|одолжил
+a bike|велосипед|красть|украл
+the floor|пол|подметать|подмёл
+my shirt|рубашку|рвать|порвал
+him|его|прощать|простил
+the soup|суп|замораживать|заморозил
+help||обращаться за помощью|обратился за помощью
+smoking||бросать курить|бросил курить
+a video|видео|снимать|снял`.split('\n')
+function examples(i){
+ const [a,b,c]=verbs[i], [tail,ru,inf,past]=scenes[i].split('|')
+ const custom={
+ be:['I want to be a pilot.|Я хочу стать пилотом.','We were late.|Мы опоздали.','I have been here before.|Я здесь уже был.'],
+ mean:['What does it mean?|Что это значит?','I meant every word.|Я говорил совершенно искренне.','You have always meant a lot to me.|Ты всегда много для меня значил.'],
+ know:['Do you know her?|Ты её знаешь?','I knew the answer.|Я знал ответ.','We have known each other for years.|Мы знакомы много лет.'],
+ cost:['How much does it cost?|Сколько это стоит?','It cost ten dollars.|Это стоило десять долларов.','The trip has cost us a lot.|Поездка дорого нам обошлась.'],
+ fit:['Will it fit me?|Это мне подойдёт?','The jacket fit me well.|Куртка хорошо на мне сидела.','These shoes have always fit me.|Эти туфли мне всегда подходили.'],
+ steal:['Do not steal my fries!|Не кради мою картошку!','Someone stole my bag.|Кто-то украл мою сумку.','My bike has been stolen.|Мой велосипед украли.'],
+ forget:['Do not forget your keys.|Не забудь ключи.','I forgot her name.|Я забыл её имя.','I have forgotten my password.|Я забыл пароль.'],
+ hurt:['Does it hurt?|Больно?','I hurt my knee.|Я ушиб колено.','I have hurt my hand.|Я повредил руку.'],
+ go:['We can go by bus.|Мы можем поехать на автобусе.','I went to the bank.|Я сходил в банк.','She has gone home.|Она ушла домой.'],
+ become:['I want to become a doctor.|Я хочу стать врачом.','He became a coach.|Он стал тренером.','It has become colder.|Стало холоднее.'],
+ lie:['I need to lie down.|Мне нужно прилечь.','The cat lay in the sun.|Кот лежал на солнце.','The book has lain here for years.|Книга лежит здесь уже много лет.'],
+ burn:['Dry leaves burn fast.|Сухие листья быстро горят.','The fire burnt all night.|Огонь горел всю ночь.','I have burnt the toast.|Я сжёг тост.'],
+ bear:['I cannot bear the heat.|Я не выношу жару.','She bore the cost alone.|Она одна оплатила расходы.','I was born in May.|Я родился в мае.'],
+ read:['I read every day.|Я читаю каждый день.','Yesterday I read the news.|Вчера я прочитал новости.','I have read this book twice.|Я дважды прочитал эту книгу.']
+ }
+ if(custom[a])return custom[a].map(x=>x.split('|'))
+ let r=ru?' '+ru:''
+ return [starters[a],[`Yesterday I ${b.split('/')[0]} ${tail}.`,`Вчера я ${past}${r}.`],[`I have already ${c.split('/')[0]} ${tail}.`,`Я уже ${past}${r}.`]]
+}
+const starters=`have|Can I have some water?|Можно мне воды?
+do|What do you do after work?|Что ты делаешь после работы?
+say|Please say that again.|Повтори это, пожалуйста.
+get|Did you get my message?|Ты получил моё сообщение?
+make|Let’s make dinner together.|Давай приготовим ужин вместе.
+think|What do you think about it?|Что ты об этом думаешь?
+take|Can you take a photo of us?|Можешь нас сфотографировать?
+see|Can you see the sea?|Видишь море?
+come|Please come in.|Заходите, пожалуйста.
+find|I can’t find my keys.|Я не могу найти ключи.
+give|Can you give me a hand?|Можешь мне помочь?
+tell|Tell me a story.|Расскажи мне историю.
+feel|How do you feel today?|Как ты себя сегодня чувствуешь?
+leave|What time do we leave?|Во сколько мы уезжаем?
+put|Put your bag here.|Положи сумку сюда.
+keep|You can keep the change.|Сдачу оставьте себе.
+let|Let me help you.|Позволь мне помочь.
+begin|When does the film begin?|Когда начинается фильм?
+show|Can you show me the way?|Можешь показать мне дорогу?
+hear|Can you hear me?|Ты меня слышишь?
+run|I run before breakfast.|Я бегаю до завтрака.
+bring|Please bring a towel.|Возьми с собой полотенце.
+write|Write your name here.|Напиши здесь своё имя.
+sit|May I sit here?|Можно здесь сесть?
+stand|Please stand still.|Стой спокойно, пожалуйста.
+lose|Don’t lose your ticket.|Не потеряй билет.
+pay|Can I pay by card?|Можно заплатить картой?
+meet|Let’s meet at six.|Встретимся в шесть.
+set|Please set the alarm for seven.|Поставь будильник на семь.
+learn|I want to learn Spanish.|Я хочу выучить испанский.
+lead|Can you lead the way?|Можешь показать дорогу?
+understand|I don’t understand the question.|Я не понимаю вопрос.
+speak|Do you speak English?|Ты говоришь по-английски?
+spend|How do you spend your weekends?|Как ты проводишь выходные?
+grow|We grow our own food.|Мы сами выращиваем еду.
+win|I hope we win.|Надеюсь, мы победим.
+buy|Where can I buy tickets?|Где можно купить билеты?
+send|Please send me the address.|Пришли мне адрес, пожалуйста.
+build|Let’s build a tree house.|Давай построим домик на дереве.
+fall|Be careful or you might fall.|Осторожно, можешь упасть.
+cut|Cut the apple in half.|Разрежь яблоко пополам.
+sell|Do you sell stamps?|У вас продаются марки?
+break|Don’t break the glass.|Не разбей стакан.
+choose|Choose a number.|Выбери число.
+drive|Can you drive me home?|Можешь отвезти меня домой?
+wear|What should I wear?|Что мне надеть?
+eat|Let’s eat outside.|Давай поедим на улице.
+teach|Can you teach me to swim?|Научишь меня плавать?
+catch|Hurry up to catch the bus.|Поторопись, чтобы успеть на автобус.
+draw|Can you draw a horse?|Можешь нарисовать лошадь?
+deal|I can deal with it.|Я с этим справлюсь.
+fight|I don’t want to fight.|Я не хочу драться.
+throw|Throw me the ball.|Брось мне мяч.
+hold|Hold my hand.|Возьми меня за руку.
+rise|What time does the sun rise?|Во сколько встаёт солнце?
+hit|Try to hit the ball.|Попробуй ударить по мячу.
+lay|Please lay the table.|Накрой на стол, пожалуйста.
+sleep|Did you sleep well?|Ты хорошо спал?
+shake|Shake the bottle first.|Сначала встряхни бутылку.
+fly|Can penguins fly?|Пингвины умеют летать?
+drink|I drink water with lunch.|За обедом я пью воду.
+sing|Can you sing this song?|Можешь спеть эту песню?
+ride|I ride my bike to school.|Я езжу в школу на велосипеде.
+wake|Please wake me up at six.|Разбуди меня в шесть, пожалуйста.
+hide|Where can we hide?|Где нам спрятаться?
+beat|Can you beat my score?|Сможешь побить мой рекорд?
+feed|Please feed the dog.|Покорми собаку, пожалуйста.
+hang|Where can I hang my coat?|Куда повесить пальто?
+shut|Please shut the window.|Закрой окно, пожалуйста.
+spread|Spread the butter on the bread.|Намажь масло на хлеб.
+stick|Stick the stamp here.|Наклей марку сюда.
+strike|Can you strike a match?|Можешь зажечь спичку?
+blow|Blow out the candles.|Задуй свечи.
+swim|Can you swim?|Ты умеешь плавать?
+ring|Ring the bell twice.|Позвони в звонок дважды.
+bend|Bend your knees.|Согни колени.
+bite|Does your dog bite?|Твоя собака кусается?
+dream|I dream of travelling.|Я мечтаю путешествовать.
+lend|Can you lend me a pen?|Можешь одолжить ручку?
+sweep|I sweep the kitchen every day.|Я каждый день подметаю кухню.
+tear|Don’t tear the page.|Не порви страницу.
+forgive|Can you forgive me?|Ты можешь меня простить?
+freeze|Can we freeze the soup?|Можно заморозить суп?
+seek|You can seek help here.|Здесь можно обратиться за помощью.
+quit|I want to quit my job.|Я хочу уволиться.
+shoot|Let’s shoot a short video.|Давай снимем короткое видео.`.split('\n').reduce((out,line)=>{let [a,...pair]=line.split('|');out[a]=pair;return out},{})
+
+</script><script>
+const $=s=>document.querySelector(s),m=$('main'),dlg=$('dialog'),id=()=>crypto.randomUUID(),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),day=t=>new Date(t).toDateString(),norm=s=>s.trim().toLowerCase(),now=()=>Date.now()
+let db,P=0,group='',timer,stack=[],seq=0,actions={},B={words:[],groups:[],states:{},logs:[],skip:[],prefs:{limit:5,minutes:15,vlimit:3,goal:30,ret:90,vret:90,smart:true,reverse:true,widget:true,motion:true,savePhotos:true,ttl:1,font:22,backup:now()}},cfg=B.prefs
+function toast(s){$('#toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',3500)}
+function io(type,key,value){return new Promise((ok,no)=>{const t=db.transaction('data',type==='get'?'readonly':'readwrite'),o=t.objectStore('data'),r=type==='get'?o.get(key):o.put(value,key);t.oncomplete=()=>ok(r.result);t.onabort=()=>no(t.error)})}
+const beta=location.pathname.endsWith('/beta.html')||document.title==='Remindly 2.0'
+const baseKey=beta?'beta-2-base':'base', filesKey=beta?'beta-2-media':'media'
+const save=()=>io('put',baseKey,B),mediaSave=()=>io('put',filesKey,{photos,books})
+window.addEventListener('unhandledrejection',e=>{console.error(e.reason);alert('Ошибка: '+e.reason.message+' Проверьте соединение и место в хранилище.')})
+async function start(){
+let req=indexedDB.open('remindly-v1',1);req.onupgradeneeded=()=>req.result.createObjectStore('data');req.onerror=()=>m.textContent='Разрешите хранение данных в браузере.'
+req.onsuccess=async()=>{db=req.result;let stored=await io('get',baseKey)
+if(beta&&!stored){stored=await io('get','base');if(stored)stored.prefs.backup=now()}
+Object.assign(B,stored);cfg=B.prefs;cfg.minutes??=15;Object.assign(cfg,{backup:cfg.backup||now()});let files=await io('get',filesKey);if(files)({photos,books}=files)
+B.words=B.words.filter(w=>!w.deleted||now()-w.deleted<7*DAY);await save();purge();setInterval(purge,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)purge()})
+$('#prefs').innerHTML=ic(5);$('#prefs').onclick=()=>go(5)
+go(0);let params=new URLSearchParams(location.search),text=params.get('text')||params.get('title');if(text){history.replaceState(null,'',location.pathname);edit(null,text)}
+if(beta&&location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('./beta-worker.js',{scope:'./beta.html'}).catch(console.warn)
+if(!beta&&location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(r=>r.addEventListener('updatefound',()=>{let u=r.installing;u.onstatechange=()=>{if(u.state==='installed'&&navigator.serviceWorker.controller)toast('Обновлено. Откройте приложение заново.')}})).catch(console.warn)
+}}
+const paths=['M3 10L12 3 21 10V21H15V14H9V21H3Z','M7 6V3H21V17H18M3 7H17V21H3Z','M3 8V3H8M16 3H21V8M21 16V21H16M8 21H3V16M3 12H21','M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21','M2 9V15M5 6V18M19 6V18M22 9V15M5 12H19','M4 7H8M12 7H20M4 17H13M17 17H20M8 4H12V10H8ZM13 14H17V20H13Z','M3 12H21M14 5L21 12L14 19','M5 20V12M12 20V4M19 20V9']
+const ic=i=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>'
+function act(f){actions[++seq]=f;return ' onclick="actions['+seq+']()"'}
+const btn=(t,f,c='soft')=>'<button class="'+c+'"'+act(f)+'>'+t+'</button>',cta=(t,f)=>btn(t+'<span class=arrow>'+ic(6)+'</span>',f,'cta'),row=(a,b)=>'<div class=row>'+a+b+'</div>',tools=(...a)=>'<div class=tools>'+a.join('')+'</div>',line=(t,s,f,right='›')=>btn('<span><b>'+esc(t)+'</b><small>'+esc(s)+'</small></span>'+right,f,'line'),head=t=>'<h1>'+esc(t)+'</h1>',back=(f=()=>go(P))=>btn('← Назад',f,''),empty=t=>'<p>'+t+'</p>',field=(key,ph,v='')=>'<input id="'+key+'" placeholder="'+ph+'" value="'+esc(v)+'">',val=k=>$('#'+k).value.trim()
+function modal(t,html){dlg.innerHTML=row('<h2>'+esc(t)+'</h2>',btn('✕',()=>dlg.close(),''))+html;dlg.showModal()}
+function theme(){document.body.className=(cfg.dark?'dark ':'')+(cfg.plain?'plain ':'')+(cfg.motion?'':'off')}
+function render(html,c=''){closeMic();dlg.close();m.className=c;m.innerHTML=html;m.scrollTop=0;window.scrollTo(0,0);if(cfg.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches)m.animate([{opacity:.4,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:170})}
+function go(i){P=i;actions={};group='';stack=[];theme();$('nav').innerHTML=['Главная','Словарь','Добавить','Книги','Практика'].map((t,j)=>j===2?'<button class=plus aria-label="Добавить"'+act(addMenu)+'>＋</button>':btn(ic(j)+t,()=>go(j),j===i?'on':'')).join('');[home,dict,scan,shelf,practiceHub,settings,stats][i]()}
+const live=()=>B.words.filter(w=>!w.deleted),members=g=>live().filter(w=>!g||w.groups.includes(g)),today=()=>B.logs.filter(l=>day(l.t)===day(now())),verbKey=k=>k.startsWith('v:'),base=k=>k.split(':')[1]
+function queue(v=false,g='',include=()=>true){
+let due=[],fresh=[],newToday=new Set(today().filter(l=>l.first&&verbKey(l.k)===v).map(l=>base(l.k))),left=(v?cfg.vlimit:cfg.limit)-newToday.size
+let list=v?verbs.map((a,i)=>String(i)).filter(i=>include(i)&&!B.skip.includes(i)&&(!g||Math.floor(+i/30)===g-1||g===3&&+i>=60)):members(g).map(w=>w.id).filter(include)
+for(let i of list){
+let keys=v?['v:'+i+':1','v:'+i+':2']:['w:'+i+':0',...(cfg.reverse?['w:'+i+':1']:[])]
+let unseen=keys.every(k=>!B.states[k])
+if(unseen&&!newToday.has(i)&&left--<=0)continue
+for(let k of keys){let s=B.states[k];if(!s)fresh.push(k);else if(s.due<=now())due.push(k)}
+}
+return due.sort((a,b)=>B.states[a].due-B.states[b].due).concat(fresh.filter(k=>!k.endsWith(':2')&&(v||k.endsWith(':0'))),fresh.filter(k=>v?k.endsWith(':2'):k.endsWith(':1')))
+}
+function digits(n){
+let glyph=['7555557','2622227','7117447','7117117','5557111','7447117','7447557','7111222','7557557','7557117'],s=String(n)
+return '<svg viewBox="0 0 '+(s.length*4-1)+' 7">'+[...s].map((c,j)=>[...glyph[c]].map((r,y)=>[4,2,1].map((bit,x)=>r&bit?'<circle cx="'+(j*4+x+.5)+'" cy="'+(y+.5)+'" r=".43" fill="currentColor"/>':'').join('')).join('')).join('')+'</svg>'
+}
+function groupList(limit){return B.groups.slice(0,limit).map(g=>{let ws=members(g.id),n=ws.filter(w=>B.states['w:'+w.id+':0']?.s>=21).length,p=Math.round(100*n/(ws.length||1));return line(g.name,ws.length+' слов · освоено '+n,()=>collection(g.id),'<span class=tiny><i style="width:'+p+'%"></i></span>'+p+'% ›')}).join('')||line('Создать коллекцию','Например, English A2',()=>rename())}
+function addMenu(){
+ function pick(camera){let dest=group;go(2);group=dest;filePick('image/*',photo,camera)}
+ modal('Добавить',line('Слово или фразу','Ввести вручную',()=>edit())+line('Сделать фото','Распознать текст',()=>pick(true))+line('Выбрать снимок','Из фото на устройстве',()=>pick(false))+line('Галерея сканера','Сохранённые снимки',()=>{go(2);gallery()})+line('Вставить список','Из буфера обмена',()=>{imports();$('#source').focus()})+line('Импорт файла','TXT, CSV, TSV, JSON',imports))
+}
+function weekView(){
+ const days=Array.from({length:7},(_,i)=>{
+  let d=new Date()
+  d.setDate(d.getDate()+i-6)
+  return [day(d),{label:i===6?'Сегодня':d.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric'}),words:new Set()}]
+ })
+ const byDay=new Map(days)
+ for(let log of B.logs)if(!verbKey(log.k))byDay.get(day(log.t))?.words.add(base(log.k))
+ return btn('<b>За неделю<small>Слов за день</small></b>'+days.map(([,d])=>'<span><small>'+esc(d.label)+'</small>'+d.words.size+'</span>').join(''),()=>go(6),'week')
+}
+function home(){
+ let n=new Set(today().filter(l=>!verbKey(l.k)).map(l=>base(l.k))).size,q=queue(),w=daily()
+ let days=new Set(B.logs.map(l=>day(l.t))),d=new Date(),count=0
+ if(!days.has(day(d)))d.setDate(d.getDate()-1)
+ while(days.has(day(d))){count++;d.setDate(d.getDate()-1)}
+ let first=!live().length
+ let title=first?'Начать занятие':q.length?n?'Продолжить':'Начать занятие':'Повторить ещё'
+ 
+ let intro=first?'Выбери первые слова или добавь свои через «＋».':q.length?'До '+cfg.minutes+' мин · В очереди '+q.length:'На сегодня всё. Можно потренироваться ещё.'
+ render('<div class="home dashboard"><section>'+row(head('Сегодня'),btn((count?count+' дн. подряд':'Прогресс')+ic(7),()=>go(6),''))+'<div class=digits>'+digits(n)+'<b>из '+cfg.goal+'<br>слов</b></div><div class=track>'+Array.from({length:24},(_,j)=>'<i class="'+(j<Math.round(24*n/cfg.goal)?'f':'')+'"></i>').join('')+'</div><div class=lessonIntro><small>'+intro+'</small>'+(!first?btn(cfg.silent?'Без звука':'Со звуком',()=>{cfg.silent=!cfg.silent;save();go(0)},''):'')+'</div>'+cta(title,()=>first?starter('mix'):q.length?lesson(q):drillWords(live()))+'</section>'+(cfg.widget?'<section>'+dailyView(w)+'</section>':'')+weekView()+'</div>')
+}
+function drillWords(ws){
+ 
+ lesson([],'mix',shuffle([...ws]).slice(0,10))
+}
+function shuffle(list){
+ for(let i=list.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+ return list
+}
+function rename(g){modal(g?'Коллекция':'Новая коллекция',field('name','Название',g?.name)+cta('Сохранить',()=>{let name=val('name');if(!name)return;if(g)g.name=name;else B.groups.push({name,id:id()});save();go(1)})+(g?btn('Удалить коллекцию',()=>{if(confirm('Удалить коллекцию? Слова останутся в словаре.')){B.groups=B.groups.filter(x=>x!==g);B.words.forEach(w=>w.groups=w.groups.filter(x=>x!==g.id));save();go(1)}},'red'):''))}
+function dict(){
+ function more(){modal('Словарь',line('Импорт','Из файла или текста',imports)+line('Экспорт','Сохранить все слова',()=>share(live()))+line('Корзина','Хранение 7 дней',()=>collection('trash')))}
+ render(row(head('Словарь'),btn('•••',more))+field('search','Найти слово или перевод')+'<div id=matches></div><div id=folders>'+line('Все слова',live().length,()=>collection(''))+row('<h2>Коллекции</h2>',btn('＋ Создать',()=>rename(),''))+(B.groups.length?groupList():empty('Соберите слова по теме или уровню.'))+(cfg.smart?'<details><summary>Умные коллекции</summary>'+line('Трудные слова','Забыли или вспомнили с трудом',()=>collection('hard'))+line('Я путаю','Ошибки при выборе похожих слов',()=>collection('confused'))+line('Недавние','За 7 дней',()=>collection('recent'))+'</details>':'')+'</div>','narrow')
+ $('#search').oninput=()=>{let s=norm(val('search'));$('#folders').hidden=!!s;$('#matches').innerHTML=s?rows(live().filter(w=>norm(w.a+' '+w.b).includes(s))):''}
+}
+function rows(ws){return ws.map(w=>line(w.a,w.b,()=>w.deleted?(delete w.deleted,save(),collection('trash')):wordInfo(w),w.deleted?'Вернуть':'›')).join('')||empty('Здесь пока нет слов.')}
+function collection(g){group=g;let obj=B.groups.find(x=>x.id===g),ws=g==='confused'?live().filter(w=>historyOf(w).filter(x=>['error','contrast'].includes(x.mode)).at(-1)?.g<3):g==='trash'?B.words.filter(w=>w.deleted):g==='recent'?live().filter(w=>now()-w.time<7*DAY):g==='hard'?live().filter(w=>[0,1].some(j=>B.states['w:'+w.id+':'+j]?.g<=2)):members(g)
+let ids=new Set(ws.map(w=>w.id)),q=queue(false,obj?g:'',key=>ids.has(key))
+function more(){modal('Действия',line('Добавить слово','',()=>edit())+line('Импорт','',imports)+line('Экспорт','',()=>share(ws,obj?.name))+(obj?line('Изменить коллекцию','Переименовать или удалить',()=>rename(obj)):'')+(ws.length?line('Свободная практика','Без изменения расписания',()=>drillWords(ws)) :''))}
+let trash=g==='trash'
+render(row(back(),trash?'':btn('•••',more))+head(obj?.name||({confused:'Я путаю',hard:'Трудные',recent:'Недавние',trash:'Корзина'}[g]||'Все слова'))+(trash?'':empty('Слов в коллекции · '+ws.length)+(ws.length?cta(q.length?'Учить · '+q.length:'Свободная практика',()=>q.length?lesson(q):drillWords(ws)):cta('Добавить слова',addMenu)))+(ws.length?field('filter','Поиск'):'')+'<div id=matches>'+rows(ws)+'</div>','narrow')
+if($('#filter'))$('#filter').oninput=()=>$('#matches').innerHTML=rows(ws.filter(w=>norm(w.a+' '+w.b).includes(norm(val('filter')))))
+}
+function insert(a,b,groups=[],context=''){let w=live().find(w=>norm(w.a)===norm(a)&&norm(w.b)===norm(b));if(w){w.groups=[...new Set([...w.groups,...groups])];return w}
+w={a,b,groups:[...groups],context,id:id(),time:now()};B.words.push(w);return w}
+function edit(w,a='',b='',context='',auto=true){
+let pic=w?.pic;modal(w?'Карточка':'Новое слово',field('en','English',w?.a||a)+tools(btn('Перевести',()=>translate()),btn('Слушать',()=>say(val('en'))))+field('ru','Перевод',w?.b||b)+'<textarea id=ctx placeholder="Пример или заметка">'+esc(w?.context||context)+'</textarea>'+'<div id=art></div>'+ (B.groups.length?'<details><summary>Коллекции</summary>'+B.groups.map(g=>'<label class=row>'+esc(g.name)+'<input type=checkbox value="'+esc(g.id)+'" '+((w?.groups||[group]).includes(g.id)?'checked':'')+'></label>').join('')+'</details>':'')+cta('Сохранить',()=>{
+let a=val('en'),b=val('ru'),groups=[...dlg.querySelectorAll(':checked')].map(e=>e.value)
+if(!a||!b)return alert('Укажите слово и перевод')
+let old=live().find(x=>x!==w&&norm(x.a)===norm(a)&&norm(x.b)===norm(b));if(old){if(confirm('Уже есть в словаре. Открыть карточку?'))edit(old);return}
+if(w)Object.assign(w,{a,b,groups,context:val('ctx')});else w=insert(a,b,groups,val('ctx'));w.pic=pic
+save();dlg.close();if(P===1&&group)collection(group);else if(P!==2&&P!==3&&!m.classList.contains('story'))go(P);toast('Сохранено')})+(w?btn('В корзину',()=>{w.deleted=now();save();go(1)},'red'):''))
+function preview(){showArt(pic,x=>{pic=x;preview()})};preview();$('#en').oninput=()=>{dlg.querySelector('.speaker')?.remove();requestId++;$('#ru').value='';$('#ru').placeholder='Перевод'}
+$('#ru').oninput=()=>requestId++
+if(auto&&a&&!b)translate()
+}
+function showArt(pic,change){
+ let box=$('#art')
+ box.innerHTML=tools(btn(pic&&pic!=='off'?'Заменить фото':'＋ Фото',()=>filePick('image/*',async f=>{
+ try{
+  let bitmap=await createImageBitmap(f),canvas=document.createElement('canvas'),r=Math.min(1,800/Math.max(bitmap.width,bitmap.height))
+  canvas.width=bitmap.width*r;canvas.height=bitmap.height*r
+  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close()
+  if(box.isConnected)change(canvas.toDataURL('image/jpeg',.72))
+ }catch{alert('Не удалось открыть фото.')}
+ })),pic?btn('Убрать фото',()=>change(undefined)):'')
+ if(pic&&pic!=='off')box.insertAdjacentHTML('beforeend','<img class=mini src="'+esc(pic)+'">')
+}
+function paintPhoto(w){
+ let node=$('.study')
+ if(!node||w.pic==='off')return
+ function draw(src){
+  if(!src||!node.isConnected||!/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(src))return
+  node.style.backgroundImage='linear-gradient(#0009,#000a),url("'+src+'")'
+  node.classList.add('pictured')
+ }
+ if(w.pic)draw(w.pic)
+
+}
+function formDetails(i){
+ return verbs[i].slice(0,3).map((a,j)=>{
+  let [en,ru]=examples(i)[j]
+  return '<section class=example><small>'+['Начальная форма','Past Simple','Past Participle'][j]+'</small>'+line(a,en,()=>say(en),'▶')+'<small>'+ru+'</small></section>'
+ }).join('')
+}
+function study(source,mode='word',practice=false){
+ if(!source.length)return modal('Нет карточек',empty('Выберите другую группу или верните глаголы в обучение.'))
+ let keys=[...source],history=[],retry=new Set(),pos=0,v=verbKey(keys[0]),kind=v?'verbs':'words'
+ let exit=()=>P===4?training():go(P)
+ function grade(k,g){
+  let t=now(),old=B.states[k]
+  history.push({k,old,g,length:keys.length,retry:[...retry]})
+  if(practice){
+   B.practice??={}
+   B.practice[kind]=(B.practice[kind]||0)+1
+  }else{
+   B.logs.push({k,t,g,first:!old})
+   B.states[k]=schedule(old,g,v?cfg.vret:cfg.ret,t)
+   if(g===1)retry.add(k)
+  }
+  save();pos++;show()
+ }
+ function undo(){
+  let h=history.pop()
+  if(practice)B.practice[kind]--
+  else{
+   B.logs.pop()
+   if(h.old)B.states[h.k]=h.old
+   else delete B.states[h.k]
+  }
+  keys.length=h.length;retry=new Set(h.retry);pos--;save();show()
+ }
+ function show(open=false){
+  for(let key of retry)if(B.states[key].due<=now()){keys.push(key);retry.delete(key)}
+  let k=keys[pos],top=row(btn('← Выйти',exit,''),'<small>'+(practice?'Практика · ':'')+Math.min(pos+1,keys.length)+' / '+keys.length+'</small>'+(pos?btn('↶ Отмена',undo,''):''))
+  if(!k){
+   let bad=[...new Set(history.filter(h=>h.g<3).map(h=>h.k))]
+   if(v&&!practice){B.lastVerbs=[...new Set(source)];save()}
+   return render(top+'<section>'+head('Готово!')+empty('Ответов · '+pos+'　Сложных карточек · '+bad.length)+(retry.size?empty('Забытые карточки вернутся через минуту.'):'')+cta('Завершить',exit)+(bad.length?btn('Повторить сложные',()=>study(bad,mode,true)):'')+btn('Пройти заново',()=>study(source,mode,true),'')+'<small>Повторная практика не меняет расписание.</small></section>','center session result')
+  }
+  let i=base(k),j=+k.split(':')[2],w=v?verbs[i]:B.words.find(x=>x.id===i)
+  let a=v?w[0]:j?w.b:w.a,b=v?w[j]:j?w.a:w.b
+  let [en,ru]=v?examples(i)[j]:['','']
+  let gap=v?en.replace(new RegExp('\\b('+b.replaceAll('/','|')+')\\b','i'),'___'):''
+  let title=v?(j===1?'Past Simple':'Past Participle')+' · '+w[3]:open?(j?'По-английски':'Перевод'):j?'Вспомните по-английски':'Вспомните перевод'
+  let audio=v&&mode==='audio'&&!open
+  let prompt=audio?'•••':v&&mode==='context'&&!open?gap:a
+  let spoken=v?(open?(w[0]==='read'?en:b.replaceAll('/',', ')):a):w.a
+  let content='<small>'+esc(title)+'</small><strong>'+esc(open?b:prompt)+'</strong>'
+  if(open)content+='<div class=original>'+esc(a)+'</div>'
+  if(!cfg.silent||audio)content+=listen(()=>spoken)
+
+  if(v){
+   if(open)content+=(cfg.silent?'<div>'+esc(en)+'</div>':btn(en+' ▶',()=>say(en),'sentence'))+'<small>'+ru+'</small>'+btn('Все формы',()=>modal(w[0],formDetails(i)),'')
+   else if(mode!=='context')content+='<div>'+gap+'</div>'
+   else content+='<small>'+esc(a)+'</small>'
+  }else if(open&&w.context)content+='<div>'+esc(w.context)+'</div>'
+  let controls=open?tools(...['Забыл','Трудно','Знаю','Легко'].map((l,x)=>btn(l,()=>grade(k,x+1)))):cta('Показать ответ',()=>show(true))
+  render(top+'<progress value="'+pos+'" max="'+keys.length+'"></progress><section class=study>'+content+'</section>'+controls,'center session')
+  if(!v&&!!j!==open)paintPhoto(w)
+  if(audio)say(a)
+ }
+ show()
+}
+function training(){
+ let g=0,mode=0
+ const modes=['По слову','На слух','В предложении'],keys=['form','audio','context'],groups=['Все 100','Базовые · 30','Частые · 30','Дополнительные · 40','Все формы совпадают','Вторая и третья совпадают','Остальные']
+ function allowed(i){
+  let [a,b,c]=verbs[i]
+  return !B.skip.includes(String(i))&&(!g||g<4&&Math.min(3,1+Math.floor(+i/30))===g||g===4&&a===b&&b===c||g===5&&a!==b&&b===c||g===6&&b!==c)
+ }
+ function menu(){
+  let q=queue(true,0,allowed)
+  let all=verbs.flatMap((_,i)=>allowed(i)?['v:'+i+':1','v:'+i+':2']:[])
+  let bad=all.filter(k=>B.states[k]?.g<=2),last=(B.lastVerbs||[]).filter(k=>all.includes(k))
+  function run(list,free=true){study(list,keys[mode],free)}
+  function options(){modal('Тренировка','<label>Группа<select id=range>'+groups.map((x,i)=>'<option '+(i===g?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label>Режим<select id=mode>'+modes.map((x,i)=>'<option '+(i===mode?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'+cta('Готово',()=>{mode=$('#mode').selectedIndex;g=$('#range').selectedIndex;menu()}))}
+  function free(){modal('Свободная практика',empty('Расписание повторений не изменится.')+(last.length?line('Последнее занятие','',()=>run(last)):'')+line('Случайные формы','До 10 карточек',()=>run(shuffle([...all]).slice(0,10)))+(bad.length?line('Повторить сложные',bad.length,()=>run(bad)):'')+line('Пройти всю группу',all.length,()=>run(all)))}
+  render('<div class=verbs>'+row(back(practiceHub),btn(ic(7)+' Прогресс',()=>stats(true),''))+'<section class=practice><small>НЕПРАВИЛЬНЫЕ ГЛАГОЛЫ</small><div class=digits>'+digits(q.length)+'</div>'+empty(q.length?'Форм на сегодня':'На сегодня всё готово')+cta(q.length?'Начать занятие':'Тренироваться ещё',()=>q.length?run(q,false):free())+'</section><section>'+(q.length?line('Свободная практика','Без изменения расписания',free):'')+line('Режим',modes[mode]+' · '+groups[g],options)+line('Все глаголы','100 глаголов с примерами',catalog)+'</section></div>')
+ }
+ function catalog(){
+  render(row(back(menu),head('Глаголы'))+field('find','Поиск по 100 глаголам')+'<div id=list></div>','narrow')
+  $('#find').oninput=refresh;refresh()
+ }
+ function refresh(){
+  $('#list').innerHTML=verbs.map((w,i)=>{
+   let ix=String(i),known=B.skip.includes(ix)
+   return norm(w.join(' ')).includes(norm(val('find')))?line(w.slice(0,3).join(' · '),w[3],()=>modal(w[0],formDetails(i)+btn(known?'Вернуть в обучение':'Уже знаю',()=>{B.skip=known?B.skip.filter(x=>x!==ix):B.skip.concat(ix);save();dlg.close();refresh()})),known?'✓':'›'):''
+  }).join('')
+ }
+ menu()
+}
+function stats(v=false){let logs=B.logs.filter(l=>verbKey(l.k)===v),days=new Set(logs.map(l=>day(l.t))),streak=0,date=new Date();if(!days.has(day(date)))date.setDate(date.getDate()-1);while(days.has(day(date))){streak++;date.setDate(date.getDate()-1)}
+let practice=B.practice?.[v?'verbs':'words']||0;let acc=ls=>ls.length?Math.round(100*ls.filter(l=>l.g>1).length/ls.length)+'%':'—'
+render(back(()=>go(v?4:0))+head(v?'Глаголы · статистика':'Статистика слов')+(v?'':vocabularyStats())+empty('Дней подряд: '+streak+' · Ответов: '+logs.length+' · Точность: '+acc(logs))+[1,2].map(j=>'<div class=line>'+ (v?['Past Simple','Past Participle']:['EN → RU','RU → EN'])[j-1]+'<b>'+acc(logs.filter(l=>l.k.endsWith(':'+(v?j:j-1))))+'</b></div>').join('')+empty('Ответов в свободной практике · '+practice)+'<h2>Последние 7 дней</h2>'+Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()-i);let n=logs.filter(l=>day(l.t)===day(d)).length;return '<div class=line>'+d.toLocaleDateString()+'<progress style="width:50%" value="'+n+'" max="'+Math.max(cfg.goal,n)+'"></progress>'+n+'</div>'}).join('')+btn(v?'Статистика слов':'Статистика глаголов',()=>stats(!v)))}
+const packs=[
+'breakfast:завтрак|hungry:голодный|kitchen:кухня|often:часто|outside:снаружи|behind:позади|tomorrow:завтра|quiet:тихий|cheap:дешёвый|near:рядом|tired:уставший|together:вместе|ticket:билет|busy:занятый|always:всегда',
+'borrow:взять взаймы:Can I borrow your charger?|receipt:чек:Could I have a receipt?|instead:вместо этого:Let’s walk instead.|miss:пропустить:Don’t miss the last bus.|available:свободный:Is this seat available?|appointment:запись на приём:I have a dentist’s appointment.|neighbour:сосед:My neighbour has a dog.|enough:достаточно:Do we have enough time?|suggest:предложить:What do you suggest?|look after:присматривать:Could you look after my cat?|pick up:забрать:I’ll pick you up at six.|return:вернуть:Can I return this shirt?|crowded:многолюдный:The train was crowded.|agree:соглашаться:I agree with you.|decide:решить:We decided to stay.|arrive:прибывать:What time does it arrive?|order:заказывать:Can we order now?|turn down:убавить:Please turn down the music.|fit:подходить по размеру:These shoes fit me.|repair:ремонтировать:Can you repair my bike?|directions:указания пути:Let’s ask for directions.|lend:дать взаймы:Can you lend me a pen?|abroad:за границей:She studies abroad.|away:на расстоянии:It’s ten minutes away.|prefer:предпочитать:I prefer tea to coffee.|improve:улучшить:I want to improve my English.|worry:беспокоиться:Don’t worry about it.|spend:тратить:How much did you spend?|pay for:платить за:I’ll pay for lunch.|wait for:ждать:Wait for me here.|find out:выяснить:Let’s find out together.',
+'afford:позволить себе|avoid:избегать|manage to:суметь|reliable:надёжный|deal with:справляться с|run out of:израсходовать|complain:жаловаться|require:требовать|aware:осведомлённый|likely:вероятный|consider:рассматривать|recommend:рекомендовать|opportunity:возможность|depend on:зависеть от|postpone:откладывать',
+'overcome:преодолеть|affect:влиять|outcome:результат|convince:убедить|estimate:оценивать|assume:предполагать|put up with:мириться с|emphasize:подчёркивать|maintain:поддерживать|reasonable:разумный|challenge:испытание|benefit:выгода',
+'feasible:осуществимый|reluctant:неохотный|undermine:подрывать|thorough:тщательный|scope:масштаб|ambiguous:неоднозначный|compelling:убедительный|subtle:тонкий|account for:объяснять|inherent:присущий',
+'conundrum:головоломка|elusive:неуловимый|scrutinize:тщательно изучать|meticulous:скрупулёзный|pervasive:повсеместный|plausible:правдоподобный|discrepancy:расхождение|tentative:предварительный']
+packs[1]+='|afford:позволить себе:I can’t afford a new phone.|avoid:избегать:Try to avoid this road.|cancel:отменить:Can I cancel my order?|charge:заряжать:I need to charge my phone.|accept:принимать:Do you accept cards?|look forward to:ждать с нетерпением:I look forward to seeing you.|run out of:израсходовать:We’ve run out of milk.|get along:ладить:Do you get along with your neighbours?|depend on:зависеть от:It depends on the weather.|take off:снимать:Please take off your shoes.|fill in:заполнить:Please fill in this form.|on purpose:нарочно:I didn’t do it on purpose.|by mistake:по ошибке:I took your bag by mistake.|at least:по крайней мере:Wait at least five minutes.|in a hurry:в спешке:Sorry, I’m in a hurry.|keep in touch:поддерживать связь:Let’s keep in touch.|take care of:позаботиться о:I’ll take care of it.'
+const levels=['A1','A2','B1','B2','C1','C2'],level=()=>cfg.level??1
+function levelSelect(){return '<label>Уровень английского<select onchange="cfg.level=+this.value;save();if(P===0)go(0)">'+levels.map((x,i)=>'<option value="'+i+'" '+(i===level()?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'}
+function daily(){
+let skip=new Set([...(B.known||[]),...live().map(x=>norm(x.a))]),list=packs[level()].split('|'),d=new Date(),start=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY)%list.length
+let x=list.slice(start).concat(list.slice(0,start)).map(x=>x.split(':')).find(x=>!skip.has(x[0]))
+if(x&&!x[2])x[2]=material({a:x[0],b:x[1]}).en
+return x}
+function dailyView(w){
+let change=()=>modal('Слово дня',levelSelect()+btn('Сбросить «Уже знаю»',()=>{B.known=[];save();go(0)}))
+return '<div class=note>'+row('<small>СЛОВО ДНЯ</small>',btn(levels[level()]+' ⌄',change,''))+(w?'<h3>'+esc(w[0])+'</h3><div class=meaning>'+esc(w[1])+'</div>'+(w[2]?empty(esc(w[2])):'')+tools(btn('Слушать',()=>say(w[0])),btn('Уже знаю',()=>{(B.known??=[]).push(w[0]);save();go(0)}),btn('Добавить',()=>edit(null,w[0],w[1],w[2]))):empty('Подборка изучена. Выберите другой уровень.'))+'</div>'}
+
+</script><script>
+let photos=[],books=[],activePhoto,localDict={hello:'привет',world:'мир',book:'книга',journey:'путешествие','give up':'сдаваться',never:'никогда',opportunity:'возможность',achieve:'достигать',word:'слово',home:'дом',friend:'друг',cat:'кот',dog:'собака',house:'дом',time:'время',love:'любовь',water:'вода',day:'день',work:'работа',learn:'учиться'}
+function lookup(a){let x=norm(a);return live().find(w=>norm(w.a)===x)?.b||lexicon.get(x)?.[0].b.split(',')[0]||verbs.find(w=>w.slice(0,3).some(f=>f.split('/').includes(x)))?.[3]||localDict[x]}
+async function translate(){
+let a=val('en'),out=$('#ru');if(!a)return
+let b=lookup(a);if(b){out.value=b;return}
+out.placeholder='Нет в словаре. Введи перевод';out.focus()}
+function load(src,key){if(window[key])return Promise.resolve();return new Promise((ok,no)=>{let s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(Error('Не удалось загрузить библиотеку'));document.head.append(s)})}
+function filePick(accept,cb,camera=false){let f=document.createElement('input');f.type='file';f.accept=accept;if(camera)f.capture='environment';f.onchange=()=>{if(f.files.length)cb(f.files[0])};f.click()}
+function purge(){let old=photos.length;if(cfg.ttl)photos=photos.filter(p=>p.pin||now()-p.t<cfg.ttl*DAY);if(old!==photos.length){if(!photos.includes(activePhoto))activePhoto=null;mediaSave();if(P===2&&!dlg.open)scan()}}
+function scan(){render('<div class=center>'+row(head('Сканер'),btn('Галерея · '+photos.length,gallery))+'<div class=frame>'+ic(2)+'</div>'+cta('Сделать фото',()=>filePick('image/*',photo,true))+btn('Выбрать фото',()=>filePick('image/*',photo))+empty('Выберите слово или фразу после распознавания.')+'</div>','scan')}
+async function photo(f){try{let bm=await createImageBitmap(f),c=document.createElement('canvas'),r=Math.min(1,2000/Math.max(bm.width,bm.height));c.width=bm.width*r;c.height=bm.height*r;c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close();let p={url:c.toDataURL('image/jpeg',.84),t:now(),text:''}
+if(cfg.savePhotos){photos.unshift(p);await mediaSave()}recognize(p)}catch(e){alert('Не удалось сохранить фото. Проверьте формат и память.')}}
+async function recognize(p){activePhoto=p;render(back()+head('Распознавание')+'<div class="frame busy"><img src="'+esc(p.url)+'"></div><progress id=ocr></progress>','center')
+try{await load('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js','Tesseract');let {data}=await Tesseract.recognize(p.url,'eng',{logger:x=>{if($('#ocr'))$('#ocr').value=x.progress}});p.text=data.text;await mediaSave()}catch{alert('OCR недоступно. Проверьте интернет или вставьте текст вручную.')}if(P===2&&$('#ocr'))photoText(p)}
+function photoText(p){render(row(back(),btn('Повторить OCR',()=>recognize(p)))+'<div class=frame><img src="'+esc(p.url)+'"></div><textarea rows=4 id=raw>'+esc(p.text)+'</textarea>'+btn('Применить правки',()=>{p.text=val('raw');mediaSave();photoText(p)})+passage(p.text),'center');bindText()}
+function gallery(){render(back()+head('Галерея')+empty(cfg.ttl?'Автоудаление через '+cfg.ttl+' дн. Закреплённые фото сохраняются.':'Автоудаление выключено')+'<div class=gallery>'+photos.map(p=>'<section><img src="'+esc(p.url)+'"'+act(()=>photoText(p))+'>'+tools(btn(p.pin?'Открепить':'Закрепить',()=>{p.pin=!p.pin;mediaSave();purge();gallery()}),btn('Удалить',()=>{if(confirm('Удалить фото из Remindly?')){photos=photos.filter(x=>x!==p);mediaSave();gallery()}}))+'</section>').join('')+'</div>')}
+function passage(t){return '<article class=reader style="font-size:'+cfg.font+'px">'+t.split(/([a-zA-Z]+(?:[’'-][a-zA-Z]+)*)/g).map((w,i)=>i%2?'<span>'+esc(w)+'</span>':esc(w)).join('')+'</article><div id=pick class=sticky>Нажмите слово или выделите фразу</div>'}
+function sentenceAround(text,i,len){
+ let before=text.slice(0,i),after=text.slice(i+len),end=after.search(/[.!?](?=\s|$)/)
+ return text.slice(Math.max(before.lastIndexOf('. '),before.lastIndexOf('! '),before.lastIndexOf('? '),before.lastIndexOf('\n'))+1,end<0?undefined:i+len+end+1).trim().slice(0,500)
+}
+function bindText(){let article=$('.reader'),pick=$('#pick'),first=null
+function choose(a){
+a=a.trim();if(!a)return
+let text=article.innerText,i=text.indexOf(a),context=sentenceAround(text,i,a.length),answer=lookup(a)||''
+function add(){edit(null,a,answer,context,false)}
+function showTranslation(){
+modal(a,'<output id=translation>Перевожу…</output>'+cta('Добавить',add))
+let out=$('#translation')
+answer=lookup(a)||''
+if(answer){out.textContent=answer;return}
+out.textContent='В локальном словаре нет перевода. Можно добавить свой.'
+}
+pick.innerHTML=tools(btn('Перевести',showTranslation),btn('Добавить',add,'addSelection'))
+}
+article.onclick=e=>{let s=getSelection().toString();if(s)return choose(s);if(e.target.tagName!=='SPAN')return
+let list=[...article.querySelectorAll('span')],n=list.indexOf(e.target),start=first??n,l=Math.min(start,n),r=Math.max(start,n);list.forEach((x,i)=>x.classList.toggle('selected',i>=l&&i<=r));first=first===null?n:null;choose(list.slice(l,r+1).map(x=>x.textContent).join(' '))}
+article.onmouseup=()=>choose(getSelection().toString());article.ontouchend=()=>setTimeout(()=>choose(getSelection().toString()),150)}
+async function thumb(blob){
+let img=await createImageBitmap(blob),canvas=document.createElement('canvas')
+canvas.width=360;canvas.height=Math.min(720,Math.round(360*img.height/img.width))
+canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);img.close()
+return canvas.toDataURL('image/jpeg',.85)
+}
+const bookName=b=>b.title||b.name.replace(/\.(txt|epub|fb2|pdf)$/i,'')
+function shelf(){
+let add=()=>filePick('.txt,.epub,.fb2,.pdf',bookFile)
+function manage(b){modal(bookName(b),btn('Выбрать обложку',()=>filePick('image/*',async f=>{b.cover=await thumb(f);await mediaSave();shelf()}))+btn('Удалить книгу',()=>{if(confirm('Удалить книгу? Карточки останутся.')){books=books.filter(x=>x!==b);mediaSave();shelf()}},'red'))}
+render(row(head('Мои книги'),btn('Истории',stories))+'<div class=shelves>'+books.map((b,i)=>{
+let title=esc(bookName(b)),percent=Math.floor(100*(b.pos+(b.offset||0)/Math.max(1,b.pages[b.pos].length))/b.pages.length)
+return '<section>'+btn('<span class=cover>'+(String(b.cover).startsWith('data:image/jpeg;base64,')?'<img alt="" src="'+esc(b.cover)+'">':'<span>'+title+'</span>')+'</span><b>'+title+'</b>',()=>read(b),'volume')+row('<small>'+(percent?percent+'%':'Начало')+'</small>',btn('•••',()=>manage(b),''))+'</section>'}).join('')+(books.length<3?btn('<span class="cover blank">＋</span><b>Добавить книгу</b>',add,'volume'):'')+'</div>'+empty('EPUB · PDF с текстом · FB2 · TXT'),'library')}
+async function bookFile(f){render(head('Читаю книгу…'));try{
+let title='',cover='',txt='',ext=f.name.split('.').pop().toLowerCase(),xml=s=>new DOMParser().parseFromString(s,'application/xml'),body=d=>[...d.querySelectorAll('p,h1,h2,h3,li')].map(x=>x.textContent).join('\n\n')||d.documentElement.textContent
+if(ext==='pdf'){let root='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/',pdf=await import(root+'pdf.min.mjs');pdf.GlobalWorkerOptions.workerSrc=root+'pdf.worker.min.mjs';let doc=await pdf.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;try{
+let page=await doc.getPage(1),viewport=page.getViewport({scale:360/page.getViewport({scale:1}).width}),canvas=document.createElement('canvas')
+canvas.width=360;canvas.height=viewport.height;await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;cover=canvas.toDataURL('image/jpeg',.85)
+title=(await doc.getMetadata()).info.Title||''
+}catch{}
+for(let i=1;i<=doc.numPages;i++){let p=await doc.getPage(i);txt+=(await p.getTextContent()).items.map(x=>x.str).join(' ')+'\n\n'}await doc.destroy()}
+else if(ext==='epub'){await load('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js','JSZip');let zip=await JSZip.loadAsync(f),get=path=>zip.file(path).async('string'),opf=xml(await get('META-INF/container.xml')).querySelector('rootfile').getAttribute('full-path'),doc=xml(await get(opf));try{
+title=doc.getElementsByTagNameNS('*','title')[0]?.textContent.trim()
+let ref=doc.querySelector('meta[name=cover]')?.getAttribute('content'),image=doc.querySelector('item[properties~=cover-image]')||(ref&&doc.getElementById(ref))||doc.querySelector('item[media-type^="image/"][href*="cover" i]')
+let path=decodeURIComponent(new URL(image.getAttribute('href'),'https://book/'+opf).pathname.slice(1));cover=await thumb(await zip.file(path).async('blob'))
+}catch{}
+for(let item of doc.querySelectorAll('itemref')){let href=doc.getElementById(item.getAttribute('idref'))?.getAttribute('href');if(href){let path=decodeURIComponent(new URL(href,'https://book/'+opf).pathname.slice(1));txt+=body(xml((await get(path)).replaceAll('&nbsp;',' ')))+'\n\n'}}}
+else if(ext==='fb2'){let doc=xml(await f.text());txt=body(doc);title=doc.querySelector('book-title')?.textContent
+try{let tag=doc.querySelector('coverpage image'),ref=tag.getAttribute('l:href')||tag.getAttribute('xlink:href')||tag.getAttribute('href'),raw=atob(doc.getElementById(ref.slice(1)).textContent);cover=await thumb(new Blob([Uint8Array.from(raw,x=>x.charCodeAt(0))]))}catch{}}else if(ext==='txt')txt=await f.text()
+if(!txt.trim())throw Error();let pages=[];while(txt.length>1600){let n=txt.lastIndexOf(' ',1600);if(n<800)n=1600;pages.push(txt.slice(0,n));txt=txt.slice(n)}pages.push(txt)
+let b={name:f.name,title,cover,pos:0,pages};books.push(b);await mediaSave();if(P===3)read(b)
+}catch{alert('Не удалось извлечь текст. Проверьте формат, защиту книги и доступ к сети.');if(P===3)shelf()}}
+let requestId=0
+const synth=window.speechSynthesis, speaking=new Set()
+synth?.getVoices()
+function listen(get){return '<div class=listen>'+btn('Слушать',()=>say(get()))+'</div>'}
+function say(s){
+ s=s.trim()
+ if(!s)return alert('Сначала введите слово')
+ if(!synth||!window.SpeechSynthesisUtterance)return alert('Системная озвучка недоступна.')
+ if([...speaking].some(u=>u.text===s&&performance.now()-u.called<400))return
+ try{
+  if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'
+ }catch{}
+ let u=new SpeechSynthesisUtterance(s)
+ function finish(){speaking.delete(u);clearTimeout(u.timer)}
+ function error(e){
+  finish()
+  if(!['interrupted','canceled'].includes(e.error))toast('Не удалось воспроизвести. Проверьте голос устройства.')
+ }
+ try{
+  let voices=synth.getVoices().filter(v=>/^en[-_]/i.test(v.lang)&&v.localService)
+  let v=voices.find(x=>x.lang==='en-US')||voices[0]
+  if(!v&&synth.getVoices().length)return toast('Нужен локальный английский голос устройства.')
+  if(v)u.voice=v
+  u.lang=v?.lang||'en-US';u.rate=.88;u.volume=1
+  u.called=performance.now();speaking.add(u)
+  u.onend=finish;u.onerror=error;u.timer=setTimeout(finish,60000)
+  if(synth.paused)synth.resume()
+  synth.speak(u)
+ }catch(e){error(e)}
+}
+let currentRead=null
+function read(b){
+currentRead=b
+const sections=b.pages
+if(!Number.isInteger(b.offset))b.offset=0
+const faces=['Georgia','Times New Roman','Arial','Verdana','Palatino','Системный']
+const themes=['Система','Белый','Бумага','Серый','Ночь']
+if(!Array.isArray(b.marks))b.marks=b.mark==null?[]:[{pos:b.mark,offset:b.markOffset||0}]
+function appearance(){
+m.style.setProperty('--face',cfg.face===5?'system-ui':(faces[cfg.face]||'Georgia')+', serif')
+m.dataset.tone=themes[cfg.tone]?cfg.tone:0
+}
+function options(){
+const anchor=b.offset
+function apply(){b.offset=anchor;appearance();layout();save();sync()}
+function sync(){
+$('#sample').style.font=cfg.font+'px '+m.style.getPropertyValue('--face');$('#pts').textContent=cfg.font+' px'
+$('#size').value=cfg.font
+$('#minus').disabled=cfg.font<=14
+$('#plus').disabled=cfg.font>=36
+dlg.querySelectorAll('.swatch').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===(cfg.tone||0))))
+}
+function size(n){cfg.font=Math.min(36,Math.max(14,n));apply()}
+modal('Вид страницы','<div class=appearance><div class=sizebar><button id=minus aria-label="Уменьшить шрифт">А−</button><output id=pts></output><button id=plus aria-label="Увеличить шрифт">А+</button></div><input id=size type=range aria-label="Размер шрифта" min=14 max=36 step=1><label>Шрифт<select id=face>'+faces.map((f,i)=>'<option value="'+i+'" '+(i===(cfg.face||0)?'selected':'')+'>'+f+'</option>').join('')+'</select></label><div>Фон</div><div class=tones>'+themes.map((t,i)=>btn('<i></i>'+t,()=>{cfg.tone=i;apply()},'swatch')).join('')+'</div><div id=sample>The quiet morning</div>'+btn('Готово',()=>dlg.close())+'</div>')
+$('#minus').onclick=()=>size(cfg.font-1)
+$('#plus').onclick=()=>size(cfg.font+1)
+$('#size').oninput=e=>size(+e.target.value)
+$('#face').onchange=e=>{cfg.face=+e.target.value;apply()}
+sync()
+}
+function marksHere(){let [a,z]=ranges[pageIndex];return b.marks.filter(x=>x.pos===b.pos&&x.offset>=a&&x.offset<z)}
+function paintMark(){
+let on=marksHere().length>0,el=$('#ribbon')
+el.setAttribute('aria-pressed',String(on));el.setAttribute('aria-label',on?'Снять закладку':'Добавить закладку')
+}
+function toggleMark(){
+let hits=marksHere()
+if(hits.length)b.marks=b.marks.filter(x=>!hits.includes(x))
+else b.marks.push({pos:b.pos,offset:b.offset})
+paintMark();mediaSave()
+}
+function bookmarks(){
+modal('Закладки',b.marks.length?b.marks.slice().sort((x,y)=>x.pos-y.pos||x.offset-y.offset).map(x=>line((sections[x.pos]||'').slice(x.offset,x.offset+60).trim()+'…',Math.floor(100*(x.pos+x.offset/Math.max(1,sections[x.pos].length))/sections.length)+'%',()=>{b.pos=x.pos;b.offset=x.offset;dlg.close();layout()})).join(''):empty('Нажмите на ленту в правом верхнем углу, чтобы сохранить страницу.'))
+}
+render('<div class=booktop>'+btn('‹ Книги',shelf,'')+'<span>'+esc(bookName(b))+'</span>'+btn('Аа',options,'')+'<button aria-label="Все закладки"'+act(bookmarks)+'>'+ic(1)+'</button><button id=ribbon'+act(toggleMark)+'><svg viewBox="0 0 24 32"><path d="M3 2H21V29L12 22L3 29Z"/></svg></button></div><div id=paper></div><div id=foot></div>','reading')
+appearance()
+const paper=$('#paper'),foot=$('#foot')
+let ranges=[],pageIndex=0,firstTouch
+function layout(){
+if(!paper.isConnected||!paper.clientHeight)return
+let txt=sections[b.pos],start=0
+paper.innerHTML='<article class=reader></article>'
+let test=paper.firstChild;test.style.fontSize=cfg.font+'px'
+ranges=[]
+do{
+let lo=start+1,hi=txt.length
+while(lo<hi){let mid=Math.ceil((lo+hi)/2);test.innerHTML=passage(txt.slice(start,mid).trim()).split('</article>')[0].replace(/^<article[^>]*>/,'')
+if(test.getBoundingClientRect().height>paper.clientHeight-5)hi=mid-1;else lo=mid}
+let end=lo
+if(end<txt.length&&!/\s/.test(txt[end])){let n=txt.slice(start,end).search(/\s+\S*$/);if(n>0)end=start+n}
+while(end<txt.length&&/\s/.test(txt[end]))end++
+while(end>start+1){
+test.innerHTML=passage(txt.slice(start,end).trim()).split('</article>')[0].replace(/^<article[^>]*>/,'')
+if(test.offsetHeight<=paper.clientHeight-3)break
+let cut=txt.slice(start,end).trimEnd().lastIndexOf(' ')
+end=cut>0?start+cut+1:end-1
+}
+ranges.push([start,end]);start=end
+}while(start<txt.length)
+pageIndex=b.offset===-1?ranges.length-1:Math.max(0,ranges.findIndex(([a,z])=>a<=b.offset&&b.offset<z));draw()
+}
+function draw(){
+let [a,z]=ranges[pageIndex];b.offset=a
+paper.innerHTML=passage(sections[b.pos].slice(a,z).trim())
+bindText()
+let pick=$('#pick');pick.replaceChildren()
+foot.innerHTML=row(btn('←',()=>turn(-1)),btn(Math.round(100*(b.pos+z/Math.max(1,sections[b.pos].length))/sections.length)+'%',()=>{let n=Number(prompt('Номер раздела (1–'+sections.length+')'));if(Number.isInteger(n)&&n>=1&&n<=sections.length){b.pos=n-1;b.offset=0;layout()}}),btn('→',()=>turn(1)))
+paintMark();mediaSave()
+}
+function turn(delta){
+if(!ranges.length)return
+let next=pageIndex+delta
+if(next>=0&&next<ranges.length){pageIndex=next;draw();return}
+let pos=b.pos+delta
+if(pos<0||pos>=sections.length)return toast(delta>0?'Конец книги':'Начало книги')
+b.pos=pos;b.offset=delta<0?-1:0;layout()
+}
+paper.ontouchstart=e=>{firstTouch=e.touches[0]}
+paper.ontouchend=e=>{let t=e.changedTouches[0];if(firstTouch&&Math.abs(t.clientX-firstTouch.clientX)>55&&Math.abs(t.clientY-firstTouch.clientY)<50&&!getSelection().toString())turn(t.clientX<firstTouch.clientX?1:-1)}
+currentRead={turn,layout}
+layout()
+}
+window.addEventListener('keydown',e=>{if(!dlg.open&&m.classList.contains('reading')&&e.key==='Escape')return shelf();if(!dlg.open&&m.classList.contains('reading')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();currentRead.turn(e.key==='ArrowRight'?1:-1)}})
+let resizeTimer
+window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(m.classList.contains('reading'))currentRead.layout()},100)})
+
+</script><script>
+function settings(){
+function toggle(k,t){return '<label class=line>'+t+'<input type=checkbox '+(cfg[k]?'checked':'')+act(()=>{cfg[k]=!cfg[k];save();theme()})+'></label>'}
+function number(k,t,min,max){return '<label>'+t+'<input type=number min="'+min+'" max="'+max+'" value="'+cfg[k]+'" onchange="this.value=cfg.'+k+'=Math.max('+min+',Math.min('+max+',Math.round(+this.value)));save()"></label>'}
+function page(name,html){modal(name,html)}
+function storage(){page('Хранилище',toggle('savePhotos','Сохранять снимки в галерею')+'<label>Автоудаление<select id=ttl>'+[1,3,7,30,0].map(n=>'<option value="'+n+'" '+(cfg.ttl===n?'selected':'')+'>'+(n?n+' дн.':'Никогда')+'</option>').join('')+'</select></label>'+[B.words,B.logs,books,photos].map((x,i)=>'<div class=line>'+['Слова','Повторения','Книги','Фото'][i]+'<small>≈ '+(new Blob([JSON.stringify(x)]).size/1048576).toFixed(2)+' МБ</small></div>').join('')+btn('Очистить незакреплённые фото',()=>{if(confirm('Удалить все незакреплённые фото Remindly?')){photos=photos.filter(p=>p.pin);mediaSave();settings()}},'soft cleanup'))
+$('#ttl').onchange=e=>{let n=+e.target.value;if(n===0&&!confirm('Без автоудаления фотографии могут заполнить память браузера. Отключить?')||n&&photos.some(p=>!p.pin&&now()-p.t>=n*DAY)&&!confirm('Удалить фото старше выбранного срока?'))return storage();cfg.ttl=n;save();purge();storage()}}
+
+function learning(){page('Обучение',number('minutes','Занятие, минут',3,60)+number('limit','Новых слов в день',0,200)+number('goal','Цель в словах',1,999)+number('vlimit','Новых глаголов в день',0,100)+toggle('silent','Без звука')+toggle('reverse','Обратные карточки')+toggle('smart','Умные коллекции'))}
+render(back(()=>go(0))+head('Настройки')+
+line('Оформление','',()=>page('Оформление',toggle('dark','Тёмная тема')+toggle('motion','Анимации')+toggle('widget','Слово дня')+toggle('plain','Однотонный фон')))+
+line('Уровень английского',levels[level()],()=>{page('Уровень',levelSelect());dlg.querySelector('select').addEventListener('change',settings)})+
+line('Обучение','',learning)+
+line('Произношение','',()=>page('Произношение',empty('Системный английский голос')+listen(()=> 'Welcome to Remindly.')))+
+line('Хранилище','',storage)+
+line('Резервная копия',now()-cfg.backup>7*DAY?'Пора сохранить данные':'',()=>page('Копия',cta('Резервная копия',backup)+btn('Восстановить или объединить',()=>filePick('.remindly',restore))+empty('Данные хранятся в этом браузере. Сохраните копию перед очисткой или сменой устройства.')))+
+line('Дополнительно','',()=>page('Дополнительно',empty('Расписание повторений · FSRS 4.5')+number('ret','Удержание слов, %',70,97)+number('vret','Удержание форм, %',70,97)))+'<footer class=credit>Remindly 2.0 · tg @nu6to6</footer>','narrow')
+}
+function download(name,data){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);dlg.close()}
+function backup(){modal('Резервная копия','<label class=row>Включить книги и фотографии<input type=checkbox id=files></label>'+cta('Скачать',()=>{cfg.backup=now();save();download('Remindly-'+now()+'.remindly',JSON.stringify({version:2,base:B,...($('#files').checked?{photos,books}:{})}))}))}
+function share(ws,name='Словарь'){let items=ws.map(({a,b,context})=>({a,b,context})),quote=x=>'"'+(/^[=+@-]/.test(x)?"'":'')+x.replaceAll('"','""')+'"'
+modal('Поделиться',empty('Без статистики и истории повторений. Примеры и заметки включены в JSON.')+tools(btn('JSON',()=>download('collection.json',JSON.stringify({name,items}))),btn('CSV',()=>download('words.csv','\ufeff'+items.map(w=>[w.a,w.b].map(quote).join(';')).join('\n')))))}
+function parseImport(src){
+src=src.trim()
+if(/^[{\[]/.test(src)){let data=JSON.parse(src);return data.items||data}
+return src.split(/\r\n?|\n/).filter(x=>x.trim()).map(x=>{
+let sep=/\t|\s+[—–-]\s+/.exec(x)||/[;,](?=(?:[^"]*"[^"]*")*[^"]*$)/.exec(x)
+let clean=t=>t.trim().replace(/^"|"$/g,'').replaceAll('""','"')
+let a=clean(sep?x.slice(0,sep.index):x),b=sep?clean(x.slice(sep.index+sep[0].length)):lookup(a)
+return {a,b}
+})}
+function mergeImport(items,dest){
+let byPair=new Map(),count=0
+let key=(a,b)=>JSON.stringify([norm(a),norm(b)])
+for(let w of live()){byPair.set(key(w.a,w.b),w)}
+for(let item of items){
+let a=item.a.trim(),b=item.b.trim(),k=key(a,b),w=byPair.get(k)
+if(!w){w={a,b,id:id(),time:now(),context:String(item.context||''),groups:[]};B.words.push(w);count++}
+if(dest&&!w.groups.includes(dest))w.groups.push(dest)
+byPair.set(k,w)
+}
+return count}
+function imports(){
+modal('Импорт слов','<label>Коллекция<select id=dest><option value="">Без коллекции</option>'+B.groups.map(g=>'<option value="'+esc(g.id)+'" '+(g.id===group?'selected':'')+'>'+esc(g.name)+'</option>').join('')+'</select></label><label>TXT, CSV, TSV или JSON<input type=file id=wordfile></label><textarea id=source rows=4 placeholder="Или вставьте слова сюда"></textarea><div id=summary></div><button id=importNow class=cta disabled>Импортировать</button>')
+let source=$('#source'),dest=$('#dest'),summary=$('#summary'),button=$('#importNow'),file=$('#wordfile'),items=[]
+function preview(){
+button.disabled=true
+try{
+let rows=parseImport(source.value)
+items=rows.filter(w=>typeof w?.a==='string'&&typeof w.b==='string'&&w.a.trim()&&w.b.trim())
+summary.textContent='Готово: '+items.length+' · Пропущено: '+(rows.length-items.length)
+button.textContent='Импортировать · '+items.length
+button.disabled=!items.length
+}catch{summary.textContent='Не удалось разобрать файл. Проверьте формат.'}}
+source.oninput=preview
+file.onchange=async()=>{let f=file.files[0];if(!f)return
+button.disabled=true;summary.textContent='Читаю файл…'
+try{source.value=await f.text();preview()}catch{summary.textContent='Не удалось прочитать файл. Попробуйте вставить текст.'}}
+button.onclick=async()=>{
+let target=dest.value,old=B.words
+button.disabled=true
+try{B.words=old.map(w=>({...w,groups:[...w.groups]}))
+let count=mergeImport(items,target)
+await save()
+dlg.close();go(1);collection(target);toast('Новых карточек: '+count+' · Всего: '+members(target).length)
+}catch(e){B.words=old;button.disabled=false;summary.textContent='Ошибка импорта: '+e.message}}
+}
+function combine(x){
+let ids=new Map()
+for(let g of x.groups){let found=B.groups.find(h=>h.id===g.id||h.name===g.name);if(!found)B.groups.push(g);ids.set(g.id,found?.id||g.id)}
+let remap={}
+for(let w of x.words){if(w.deleted)continue;let existing=B.words.find(t=>t.id===w.id)||live().find(t=>norm(t.a)===norm(w.a)&&norm(t.b)===norm(w.b)),gs=w.groups.map(i=>ids.get(i)).filter(Boolean);if(existing){existing.groups=[...new Set([...existing.groups,...gs])];if(w.attempts){let rows=[...historyOf(existing),...w.attempts];existing.attempts=[...new Map(rows.map(r=>[r.t,r])).values()].sort((a,b)=>a.t-b.t).slice(-100)}existing.personal??=w.personal;remap[w.id]=existing.id}else B.words.push({...w,groups:gs})}
+function map(k){return !verbKey(k)&&remap[base(k)]?k.replace(base(k),remap[base(k)]):k}
+for(let [k,s] of Object.entries(x.states)){let key=map(k);if(!B.states[key]||s.last>B.states[key].last)B.states[key]=s}
+let set=new Set(B.logs.map(l=>l.k+l.t));for(let l of x.logs){let k=map(l.k);if(!set.has(k+l.t))B.logs.push({...l,k})}
+}
+async function restore(f){let data;try{data=JSON.parse(await f.text());let x=data.base;if(x.words.some(w=>w.attempts&&(!Array.isArray(w.attempts)||w.attempts.some(r=>!Number.isFinite(r.t)||!Object.hasOwn(skillFor,r.mode)||![1,2,3,4].includes(r.g))))||data.base.stories?.some(r=>!Number.isInteger(r.i)||!narratives[r.i]||!Array.isArray(r.hits)||r.hits.some(a=>typeof a!=='string'))||![1,2].includes(data.version)||!Array.isArray(x.logs)||!Array.isArray(x.skip)||!x.states||!x.prefs||!x.words.every(w=>typeof w.a==='string'&&typeof w.b==='string'&&Array.isArray(w.groups))||!x.groups.every(g=>typeof g.name==='string')||Object.keys(x.states).some(k=>!/^([vw]):[0-9a-f-]+:[012]$/.test(k))||Object.values(x.prefs).some(v=>!['boolean','number'].includes(typeof v))||data.books?.some(b=>!Array.isArray(b.pages)||!Number.isInteger(b.pos))||data.photos?.some(p=>!p.url.startsWith('data:image/jpeg;base64,')))throw Error()}catch{return alert('Некорректная копия')}
+modal('Восстановление',empty('Объединение добавляет слова и историю, оставляет местные настройки и файлы. При совпадении берётся более свежее расписание.')+btn('Объединить',async()=>{combine(data.base);await save();go(0)})+btn('Заменить данные',async()=>{if(!confirm('Перезаписать словарь, настройки и прогресс'+(data.books?' и файлы':'')+'?'))return
+let tx=db.transaction('data','readwrite'),o=tx.objectStore('data');o.put(data.base,baseKey);if(data.books)o.put({books:data.books,photos:data.photos},filesKey);tx.oncomplete=()=>location.reload();tx.onabort=()=>alert('Ошибка восстановления. Проверьте память.')},'red'))}
+
+</script><script>
+// Each group shares a sentence frame. Only exact headwords and matching senses qualify.
+const lexicon=new Map()
+function register(a,b,en='',extra={}){
+ let key=norm(a)
+ if(!lexicon.has(key))lexicon.set(key,[])
+ lexicon.get(key).push({a:key,b,en,...extra})
+}
+function material(w){
+ let entries=lexicon.get(norm(w.a))||[]
+ let senses=t=>norm(t).split(/[,;/]/).map(s=>s.trim()).filter(Boolean)
+ let entry=entries.find(x=>x.en&&senses(x.b).some(b=>senses(w.b).includes(b)))
+ let original=String(w.context||'').trim()
+ let custom=original.length<260&&original.split(/\s+/).length>2&&wordPattern(w.a).test(original)&&!/[а-яё]/i.test(original)
+ return {...entry,en:custom?original:entry?.en||'',original:entry?.en||''}
+}
+function wordPattern(a){
+ return new RegExp('(?<![a-z])'+a.trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![a-z])','i')
+}
+function gapText(text,a){return text.replace(new RegExp(wordPattern(a).source,'gi'),'_____')}
+function buildContent(){
+ for(let [i,pack] of packs.entries())for(let row of pack.split('|')){
+  let [a,b,en]=row.split(':');register(a,b,en,{level:i})
+ }
+ verbs.forEach(([a,b,c,ru],i)=>{
+  let ex=examples(i)
+  for(let [j,f] of [a,b,c].entries())for(let variant of f.split('/'))if(wordPattern(variant).test(ex[j][0]))register(variant,ru,ex[j][0],{ru:ex[j][1],forms:[a,b,c]})
+ })
+ for(let row of frames.split('\n')){
+  let [template,...pairs]=row.split('|')
+  for(let entry of pairs){let [a,b]=entry.split('=');register(a,b,template.replace('~',a))}
+ }
+ for(let row of scenes2.split('\n')){
+  let [a,b,en,ru,situation,question,reply,other,why,phrase]=row.split('|')
+  let item={a,b,en,ru,situation,question,reply,other,why,phrase}
+  if(!lexicon.has(a))lexicon.set(a,[])
+  lexicon.get(a).unshift(item)
+ }
+}
+const scenes2=`borrow|брать взаймы,брать на время,взять взаймы,одолжить|Can I borrow your charger?|Можно взять твою зарядку на время?|Телефон разрядился. Попроси у коллеги зарядку на час.|Do you need a pen?|Yes, can I borrow yours?|lend|Borrow — взять у другого человека. Lend — дать другому.|borrow something from a friend
+lend|давать взаймы,дать взаймы,одалживать|I can lend you my bike.|Я могу дать тебе велосипед на время.|Друг хочет доехать до парка. Предложи ему свой велосипед на время.|Can I use your phone?|Sure, I can lend it to you.|borrow|Когда вещь отдаёшь ты, используй lend. Получатель может её borrow.|lend someone a hand
+actually|на самом деле,вообще-то|I actually live in Berlin.|Вообще-то я живу в Берлине.|Тебя приняли за туриста. Мягко поправь собеседника и скажи, что живёшь здесь.|Is this your first visit?|Actually, I live here.|currently|Actually вводит уточнение. Currently значит «в настоящее время».|actually quite easy
+currently|в настоящее время,сейчас|We are currently closed.|Сейчас мы закрыты.|Клиент спрашивает, работает ли магазин в данный момент. Сообщи, что он пока закрыт.|Where do you work?|I am currently looking for a job.|actually|Currently указывает на текущее время. Actually уточняет факт.|currently available
+decide|решать,решить,принимать решение|We need to decide today.|Нам нужно решить сегодня.|Вы выбираете между двумя квартирами. Скажи, что сегодня нужно сделать выбор.|Which one do you want?|I can't decide yet.|decision|После can нужен глагол decide. Decision — существительное.|decide to do something
+decision|решение|It was a difficult decision.|Это было трудное решение.|Расскажи о непростом выборе, который ты сделал вчера.|Are you ready to choose?|I need time to make a decision.|decide|После артикля a нужно существительное decision.|make a decision
+probably|вероятно,скорее всего,наверное|I'll probably be late.|Я, скорее всего, опоздаю.|Автобус задерживается. Предупреди друга, что, скорее всего, опоздаешь.|Will it rain?|It will probably rain tonight.|possible|Probably описывает вероятность действия. Possible — прилагательное.|will probably need
+enough|достаточно,хватит|We have enough time.|У нас достаточно времени.|До поезда ещё час. Успокой друга, времени хватает.|Should we buy more bread?|No, we have enough bread.|too|Enough перед существительным означает достаточное количество.|enough time
+improve|улучшать,улучшить,совершенствовать|I want to improve my English.|Я хочу улучшить свой английский.|Расскажи другу, какой навык ты хочешь развить в этом году.|Why do you practise every day?|I want to improve my pronunciation.|improvement|После want to нужен глагол. Improvement означает улучшение.|improve your skills
+available|доступный,свободный,в наличии|Are you available on Friday?|Ты свободен в пятницу?|Хочешь назначить встречу. Уточни, свободен ли коллега завтра.|Can we book this room?|Yes, it is available now.|availability|После is здесь нужно прилагательное. Availability — доступность.|available for a meeting
+need|нуждаться,нуждаться в,нужно,нужен|I need your help.|Мне нужна твоя помощь.|Не можешь поднять коробку. Скажи другу, что тебе нужна помощь.|Are you ready?|I need five more minutes.|necessary|После I здесь нужен глагол. Necessary — необходимый.|need to leave
+say|сказать,говорить|What did you say?|Что ты сказал?|Ты не расслышал слова друга. Спроси, что он сказал.|Did she agree?|She didn't say anything.|tell|Say something. С tell обычно указывают, кому говорят.|say hello
+tell|рассказывать,сказать|Please tell me the truth.|Пожалуйста, скажи мне правду.|У тебя нет часов. Спроси прохожего, который час.|Do you know the way?|Can you tell me how to get there?|say|Tell me — сказать мне. С say перед me нужен to.|tell someone a story
+hear|слышать,услышать|Can you hear me?|Ты меня слышишь?|Звонок прерывается. Проверь, слышит ли тебя собеседник.|Is the sound on?|I can't hear anything.|listen|Hear — воспринимать звук. Listen to — намеренно слушать.|hear a noise
+listen|слушать|I listen to music on the bus.|Я слушаю музыку в автобусе.|Расскажи, что любишь слушать музыку по дороге на работу.|What do you do on the train?|I listen to podcasts.|hear|Перед объектом после listen ставится to.|listen to music
+remember|помнить,вспоминать,вспомнить|I remember your name.|Я помню твоё имя.|Скажи знакомому, что помнишь вашу первую встречу.|Do you know the address?|I remember the street but not the number.|remind|Remember — помнить самому. Remind — напоминать другому.|remember to call
+remind|напоминать,напомнить|Please remind me to call Mum.|Напомни мне позвонить маме.|Боишься забыть о встрече. Попроси друга напомнить тебе о ней.|Will you buy milk?|Please remind me after work.|remember|Remind me — напомни мне. Remember — помнить самому.|remind someone to do something
+make|делать,создавать,сделать|Let's make a plan.|Давай составим план.|Предложи вместе составить план на неделю.|What should we do first?|Let's make a list.|do|Со списком, планом и решением употребляют make.|make a mistake
+do|делать,сделать|I do my homework after dinner.|Я делаю уроки после ужина.|Скажи, что перед прогулкой тебе нужно сделать уроки.|Can you come out?|I have to do my homework first.|make|Устойчивое сочетание — do homework.|do the dishes
+miss|пропустить,опоздать на|Don't miss the last bus.|Не пропусти последний автобус.|Предупреди друга, что он рискует не успеть на последний автобус.|Why are you running?|I don't want to miss my train.|lose|Miss a train — не успеть на поезд. Lose — потерять вещь.|miss a flight
+lose|терять,потерять|Don't lose your ticket.|Не потеряй билет.|Друг кладёт билет в открытый карман. Попроси его не потерять билет.|Why take a photo of the ticket?|I might lose it.|miss|Lose — перестать иметь вещь. Miss — пропустить событие.|lose your keys
+bring|приносить,принести|Can you bring some water?|Принесёшь немного воды?|Ты дома. Попроси гостя принести с собой хлеб.|Do we need anything for dinner?|Please bring some bread here.|take|Bring описывает движение сюда. Take — отсюда в другое место.|bring a friend
+take|брать,взять,отнести|Please take this to the office.|Отнеси это в офис.|Попроси друга забрать пакет отсюда и отнести в офис.|Where should this go?|Please take it away from here.|bring|Take away — унести отсюда. Bring — принести сюда.|take a break
+advice|совет,советы|I need some advice.|Мне нужен совет.|Ты выбираешь ноутбук. Попроси друга дать совет.|Can I help?|I need some advice about laptops.|advise|Advice — неисчисляемое существительное. Advise — глагол.|a piece of advice
+advise|советовать,посоветовать|What do you advise?|Что ты советуешь?|Попроси опытного коллегу посоветовать тебе, как поступить.|Should I wait?|I would advise you to wait.|advice|После would нужен глагол advise.|advise someone to wait
+quiet|тихий,тихо|This street is quiet.|На этой улице тихо.|Ты ищешь спокойное место для работы. Опиши, какая комната нужна.|Where can I study?|The library is quiet.|quite|Quiet описывает тишину. Quite означает «довольно».|a quiet place
+quite|довольно,вполне|It's quite cold today.|Сегодня довольно холодно.|Расскажи другу, что сегодня довольно прохладно.|Is it expensive?|It's quite expensive.|quiet|Quite усиливает прилагательное. Quiet — тихий.|quite good
+receipt|чек,квитанция|Can I have a receipt?|Можно чек?|Ты уже оплатил покупку. Попроси подтверждение оплаты.|Have you paid?|Yes, here's the receipt.|bill|Receipt подтверждает оплату. Bill показывает сумму к оплате.|keep the receipt
+bill|счёт,счет|Could we have the bill?|Можно нам счёт?|Ты закончил ужин и хочешь оплатить заказ. Обратись к официанту.|Have you paid yet?|No, I'm waiting for the bill.|receipt|Bill приносят перед оплатой. Receipt выдают после неё.|pay the bill
+afford|позволить себе|I can't afford a car.|Мне не по карману машина.|Объясни, что не можешь позволить себе новый телефон.|Why keep your old bike?|I can't afford a new one.|expensive|После can't нужен глагол. Expensive описывает цену.|afford to travel`
+const frames=`Can we meet at the ~?|airport=аэропорт|station=станция|entrance=вход|exit=выход|corner=угол|crossroads=перекрёсток|bridge=мост|bus stop=автобусная остановка|platform=платформа|reception desk=стойка регистрации|ticket office=билетная касса|harbour=гавань|gate=ворота|fountain=фонтан
+Is there a ~ nearby?|pharmacy=аптека|bank=банк|museum=музей|theatre=театр|cinema=кинотеатр|supermarket=супермаркет|market=рынок|bakery=пекарня|hospital=больница|clinic=клиника|hotel=отель|restaurant=ресторан|café=кафе|library=библиотека|gym=спортзал|park=парк|beach=пляж|pool=бассейн|playground=детская площадка|post office=почта|shop=магазин|garage=гараж|petrol station=заправка|car park=парковка
+We walked past the ~.|river=река|lake=озеро|forest=лес|hill=холм|church=церковь|castle=замок|square=площадь|tower=башня|school=школа|university=университет|factory=завод|stadium=стадион|office=офис|garden=сад|building=здание|village=деревня|palace=дворец|farm=ферма|stadium entrance=вход на стадион
+I left my ~ at home.|umbrella=зонт|charger=зарядка|wallet=кошелёк|passport=паспорт|ticket=билет|backpack=рюкзак|suitcase=чемодан|luggage=багаж|phone=телефон|laptop=ноутбук|camera=фотоаппарат|watch=часы|ring=кольцо|card=карта|notebook=блокнот|dictionary=словарь|key=ключ|glasses=очки|headphones=наушники|pen=ручка|pencil=карандаш|bottle=бутылка|bag=сумка|towel=полотенце|map=карта|book=книга|tablet=планшет|password=пароль|driving licence=водительские права
+I bought a new ~ yesterday.|coat=пальто|dress=платье|hat=шляпа|scarf=шарф|shirt=рубашка|skirt=юбка|sweater=свитер|jacket=куртка|belt=ремень|uniform=форма|suit=костюм|bike=велосипед|car=машина|chair=стул|desk=письменный стол|table=стол|mirror=зеркало|lamp=лампа|sofa=диван|fridge=холодильник|blanket=одеяло|pillow=подушка|brush=щётка|shelf=полка|carpet=ковёр|clock=часы|battery=батарейка
+Would you like some ~?|water=вода|coffee=кофе|tea=чай|milk=молоко|juice=сок|soup=суп|sugar=сахар|salt=соль|pepper=перец|honey=мёд|cheese=сыр|bread=хлеб|chicken=курица|meat=мясо|fish=рыба|fruit=фрукты|salad=салат|rice=рис|butter=сливочное масло|cake=торт|chocolate=шоколад|ice cream=мороженое|jam=варенье|yoghurt=йогурт|cream=сливки|pasta=паста|lemonade=лимонад|vegetables=овощи|grapes=виноград|strawberries=клубника
+Can you pass me the ~?|fork=вилка|knife=нож|spoon=ложка|plate=тарелка|cup=чашка|glass=стакан|bowl=миска|menu=меню|napkin=салфетка|kettle=чайник|pan=сковорода|apple=яблоко|orange=апельсин|banana=банан|sandwich=бутерброд|egg=яйцо|lemon=лимон|tomato=помидор|onion=лук|carrot=морковь|potato=картофель
+My sister is a ~.|doctor=врач|nurse=медсестра|teacher=учитель|driver=водитель|manager=менеджер|developer=разработчик|designer=дизайнер|lawyer=юрист|chef=шеф-повар|photographer=фотограф|journalist=журналист|writer=писатель|singer=певица|student=студентка|pilot=пилот|scientist=учёный|dentist=стоматолог|guide=гид|mechanic=механик|musician=музыкант|waiter=официант|programmer=программист
+I sent a message to my ~.|friend=друг|neighbour=сосед|colleague=коллега|boss=начальник|cousin=двоюродный брат|brother=брат|sister=сестра|parents=родители|father=отец|mother=мать|husband=муж|wife=жена|son=сын|daughter=дочь|uncle=дядя|aunt=тётя|grandmother=бабушка|grandfather=дедушка|partner=партнёр|customer=клиент|classmate=одноклассник|coach=тренер
+Let's talk about the ~ tomorrow.|project=проект|plan=план|problem=проблема|solution=решение|mistake=ошибка|meeting=встреча|schedule=расписание|price=цена|discount=скидка|offer=предложение|order=заказ|delivery=доставка|contract=договор|budget=бюджет|salary=зарплата|interview=собеседование|job=работа|company=компания|team=команда|report=отчёт|result=результат|idea=идея|question=вопрос|answer=ответ|example=пример|reason=причина|difference=разница|choice=выбор|change=изменение|task=задача|rule=правило|test=тест|course=курс|lesson=урок|exam=экзамен|topic=тема|story=история|article=статья|message=сообщение|email=электронное письмо|news=новости|event=событие|competition=соревнование|journey=путешествие|trip=поездка|flight=рейс|holiday=отпуск|party=вечеринка|wedding=свадьба|concert=концерт|show=шоу|film=фильм|match=матч|game=игра|weather=погода
+I feel ~ today.|tired=уставший|happy=счастливый|sad=грустный|excited=взволнованный|nervous=нервный|hungry=голодный|thirsty=испытывающий жажду|sick=больной|ill=больной|lonely=одинокий|confident=уверенный|strong=сильный|weak=слабый|angry=сердитый|bored=скучающий|relaxed=расслабленный|worried=обеспокоенный|better=лучше|worse=хуже|great=отлично|comfortable=комфортно|sleepy=сонный|calm=спокойный|lucky=удачливый
+The room was very ~.|clean=чистый|dirty=грязный|bright=светлый|dark=тёмный|small=маленький|large=большой|hot=жаркий|cold=холодный|warm=тёплый|cool=прохладный|noisy=шумный|crowded=переполненный|cheap=дешёвый|expensive=дорогой|modern=современный|old=старый|beautiful=красивый|dry=сухой|tidy=аккуратный|messy=неопрятный|unusual=необычный
+That sounds ~.|interesting=интересный|boring=скучный|easy=лёгкий|difficult=трудный|strange=странный|important=важный|useful=полезный|dangerous=опасный|safe=безопасный|funny=смешной|amazing=удивительный|wonderful=замечательный|terrible=ужасный|perfect=идеальный|reasonable=разумный|possible=возможный|impossible=невозможный|simple=простой|complicated=сложный|serious=серьёзный|familiar=знакомый|fair=справедливый|unfair=несправедливый|necessary=необходимый
+Please ~ the file.|open=открыть|close=закрыть|save=сохранить|delete=удалить|download=скачать|upload=загрузить|share=поделиться|check=проверить|print=распечатать|copy=копировать|rename=переименовать|move=переместить|update=обновить|edit=редактировать|attach=прикрепить|create=создать|select=выбрать|remove=убрать
+Can you ~ this for me?|explain=объяснить|translate=перевести|repeat=повторить|describe=описать|fix=исправить|repair=ремонтировать|carry=нести|hold=держать|prepare=подготовить|book=забронировать|confirm=подтвердить|cancel=отменить|arrange=организовать|collect=забрать|deliver=доставить|wrap=завернуть|sign=подписать|complete=завершить|finish=закончить|solve=решить|replace=заменить
+We can ~ together.|travel=путешествовать|study=учиться|work=работать|practise=практиковаться|cook=готовить|dance=танцевать|walk=гулять|play=играть|talk=разговаривать|chat=болтать|relax=расслабиться|rest=отдыхать|exercise=тренироваться|train=тренироваться|shop=делать покупки|paint=рисовать красками|wait=ждать|start=начинать|continue=продолжать|try=попробовать|help=помогать
+I ~ go there after work.|often=часто|usually=обычно|rarely=редко|sometimes=иногда|always=всегда|never=никогда|still=всё ещё|also=тоже|almost always=почти всегда|hardly ever=почти никогда
+I'll call you ~.|soon=скоро|later=позже|tonight=сегодня вечером|tomorrow=завтра|next week=на следующей неделе|in a minute=через минуту|after lunch=после обеда|right away=сразу|again=снова|on Monday=в понедельник
+I found it in the ~.|kitchen=кухня|bathroom=ванная|bedroom=спальня|living room=гостиная|hall=холл|box=коробка|drawer=ящик|cupboard=шкаф|basement=подвал|attic=чердак|bin=мусорное ведро|newspaper=газета|magazine=журнал|guidebook=путеводитель|textbook=учебник
+I need more ~.|time=время|money=деньги|space=место|information=информация|practice=практика|experience=опыт|support=поддержка|patience=терпение|energy=энергия|sleep=сон|training=обучение|freedom=свобода|details=подробности|light=свет|food=еда|help=помощь|attention=внимание
+It's ~ outside.|sunny=солнечно|cloudy=облачно|windy=ветрено|rainy=дождливо|snowing=идёт снег|foggy=туманно|freezing=очень холодно|wet=мокро|raining=идёт дождь|getting dark=темнеет`
+buildContent()
+
+</script><script>
+// Additional contextual vocabulary, independent of user decks.
+const extraExamples=`To ~ a goal, start small.|achieve=достигать
+We can ~ a lot in one day.|accomplish=выполнять
+It takes time to ~ to a new job.|adapt=адаптироваться
+Please ~ the volume.|adjust=регулировать
+I ~ your patience.|admire=восхищаться
+I must ~ I was wrong.|admit=признавать
+They hope to ~ a child.|adopt=усыновлять
+Will this ~ the price?|affect=влиять
+I ~ to finish by Friday.|aim=стремиться
+We will ~ the winner soon.|announce=объявлять
+I ~ your help.|appreciate=ценить
+Let's try a different ~.|approach=подход
+We sometimes ~ about money.|argue=спорить
+Don't ~ everyone knows the rules.|assume=предполагать
+Try to ~ busy roads.|avoid=избегать
+Please ~ yourself.|behave=вести себя
+These keys ~ to me.|belong=принадлежать
+Don't ~ yourself.|blame=винить
+Sorry to ~ you.|bother=беспокоить
+Heavy rain can ~ delays.|cause=вызывать
+Let's ~ together.|celebrate=праздновать
+You can ~ a refund.|claim=требовать
+I want to ~ about the service.|complain=жаловаться
+It's hard to ~ here.|concentrate=сосредотачиваться
+This doesn't ~ you.|concern=касаться
+How do I ~ to the network?|connect=подключаться
+We should ~ another option.|consider=рассматривать
+Does this ~ sugar?|contain=содержать
+Everyone can ~ to the project.|contribute=вносить вклад
+Can you ~ him to stay?|convince=убеждать
+How do you ~ with stress?|cope=справляться
+I ~ on public transport.|depend=зависеть
+You ~ a break.|deserve=заслуживать
+We can ~ with this later.|deal=иметь дело
+I won't ~ it.|deny=отрицать
+What did you ~?|discover=обнаруживать
+Can we ~ the plan?|discuss=обсуждать
+I ~ it will rain.|doubt=сомневаться
+My friends ~ me to keep going.|encourage=поощрять
+Please ~ the door is shut.|ensure=обеспечивать
+We need to ~ clear rules.|establish=устанавливать
+The doctor will ~ your knee.|examine=осматривать
+Does this place still ~?|exist=существовать
+We hope to ~ our business.|expand=расширять
+It's hard to ~ my feelings.|express=выражать
+What if I ~ the exam?|fail=провалить
+Let's ~ on one thing.|focus=сосредоточиться
+Don't ~ him to choose.|force=заставлять
+I can ~ this.|handle=справляться
+Please ~ my last email.|ignore=игнорировать
+Does the job ~ travel?|involve=включать
+How do you ~ your time?|manage=управлять
+Did she ~ the price?|mention=упоминать
+Did you ~ the change?|notice=замечать
+Mistakes can ~ at any time.|occur=происходить
+Would you like to ~ in the race?|participate=участвовать
+We will ~ live tonight.|perform=выступать
+A helmet can ~ injuries.|prevent=предотвращать
+Can you ~ more details?|provide=предоставлять
+How can we ~ it?|prove=доказывать
+I didn't ~ you.|recognize=узнавать
+Which book do you ~?|recommend=рекомендовать
+We need to ~ costs.|reduce=снижать
+You can ~ the offer.|refuse=отказываться
+Please ~ seated.|remain=оставаться
+Some jobs ~ experience.|require=требовать
+Did he ~ to your message?|respond=отвечать
+Please don't ~ the ending.|reveal=раскрывать
+I don't want to ~ it.|risk=рисковать
+Keep your work and personal files ~.|separate=отдельный
+I ~ taking a break.|suggest=предлагать
+I ~ you're right.|suppose=полагать
+I ~ to wake up early.|tend=иметь склонность
+Please ~ everyone fairly.|treat=относиться
+I ~ my team.|trust=доверять
+I ~ what happened.|wonder=интересоваться
+We talked about the ~.|accident=несчастный случай|achievement=достижение|advantage=преимущество|advertisement=реклама|appointment=встреча|argument=спор|benefit=польза|challenge=вызов|character=персонаж|community=сообщество|consequence=последствие|content=содержание|conversation=разговор|damage=ущерб|development=развитие|device=устройство|environment=окружающая среда|evidence=доказательства|failure=неудача|feature=функция|feedback=обратная связь|goal=цель|issue=проблема|limit=ограничение|method=метод|opportunity=возможность|option=вариант|pattern=закономерность|possibility=возможность|pressure=давление|purpose=цель|quality=качество|relationship=отношения|research=исследование|source=источник|success=успех|suggestion=предложение|warning=предупреждение
+I like your ~.|attitude=отношение|confidence=уверенность|idea=идея|style=стиль
+I noticed a change in his ~.|behavior=поведение|voice=голос|appearance=внешность
+Under no ~ should you open this door.|circumstance=обстоятельство
+Let's stay in ~.|contact=контакт
+Every ~ matters.|detail=деталь
+Which ~ should we go in?|direction=направление
+It takes a lot of ~.|effort=усилие|knowledge=знания|strength=сила
+Reading is a good ~.|habit=привычка
+We had to stop for ~ of time.|lack=недостаток
+What is your ~?|opinion=мнение|view=точка зрения
+You need ~ to enter.|permission=разрешение
+I'll take ~ for that.|responsibility=ответственность
+Cooking is a useful ~.|skill=навык
+It has great ~.|value=ценность
+Health is more important than ~.|wealth=богатство
+Please check the ~.|account=счёт|amount=сумма|delivery=доставка|expense=расход|fee=плата|income=доход|increase=увеличение|investment=инвестиция|loan=кредит|payment=платёж|profit=прибыль|purchase=покупка|refund=возврат денег|service=обслуживание|supply=запас|tax=налог|address=адрес|reservation=бронирование|route=маршрут|traffic=дорожное движение
+The price is above ~.|average=средний
+We need a ~ for the show.|costume=костюм
+International ~ is growing.|trade=торговля
+It's ~ a try.|worth=стоящий
+I want to study ~.|abroad=за границей
+How do I get ~ to the building?|access=доступ
+We need to find ~.|accommodation=жильё
+Please pay on ~.|arrival=прибытие
+We crossed the ~ at night.|border=граница
+What is your final ~?|destination=место назначения
+Each ~ needs a ticket.|passenger=пассажир
+Let's go ~ today.|sightseeing=осмотр достопримечательностей
+We used public ~.|transport=транспорт
+Please park your ~ here.|vehicle=транспортное средство
+I understand your ~.|viewpoint=точка зрения
+You're ~ right.|absolutely=абсолютно|completely=полностью|exactly=точно|probably=вероятно
+She ~ works from home.|apparently=по-видимому|basically=в основном|certainly=конечно|clearly=явно|currently=сейчас|definitely=определённо|generally=обычно|mainly=главным образом|obviously=очевидно|typically=как правило
+It costs ~ ten pounds.|approximately=приблизительно|nearly=почти|roughly=примерно
+Send it ~ to me.|directly=напрямую
+We ~ found the right road.|eventually=в конце концов|finally=наконец|somehow=как-то
+~, nobody was hurt.|Fortunately=к счастью
+Things are ~ getting better.|gradually=постепенно
+I can ~ hear you.|hardly=едва
+Please call me ~.|immediately=немедленно
+I ~ like this one.|particularly=особенно
+Could you ~ help me?|possibly=возможно
+I worked here ~.|previously=ранее
+It's not working ~.|properly=правильно
+Have you seen him ~?|recently=недавно
+Take this warning ~.|seriously=серьёзно
+Both teams played ~.|similarly=похожим образом
+It's ~ cheaper.|slightly=слегка
+The train was late. We ~ missed the meeting.|therefore=поэтому
+~, it was too late.|Unfortunately=к сожалению
+I won't go ~ you come too.|unless=если не
+I love tea, ~ he prefers coffee.|whereas=тогда как
+Hurry up. ~ we'll be late.|Otherwise=иначе
+Let's go ~ quiet.|somewhere=где-нибудь
+I can't find it ~.|anywhere=где-нибудь
+We have ~ to go.|nowhere=нигде
+Take one step ~.|forward=вперёд|backward=назад
+Our house is ~ the bridge.|beyond=за|near=рядом с
+We went out ~ the rain.|despite=несмотря на
+Please reply ~ a week.|within=в течение
+It rained ~ the night.|throughout=на протяжении
+I found it ~ my books.|among=среди
+The key was ~ the mat.|beneath=под
+Walk ~ the station.|towards=по направлению к
+We stayed ~ it was late.|although=хотя
+It was cold. ~, we went out.|However=однако
+The flat is cheap. ~, it's close to work.|Moreover=более того
+We walked ~.|instead=вместо этого
+~, I made some tea.|Meanwhile=тем временем
+I'd ~ stay home.|rather=скорее
+Are you ~ here?|still=всё ещё
+Are we there ~?|yet=уже
+We need ~ information.|additional=дополнительный
+The information is ~.|accurate=точный|basic=базовый|essential=необходимый|general=общий|important=важный|personal=личный|private=частный|public=общественный|recent=недавний|reliable=надёжный|specific=конкретный|useful=полезный|valuable=ценный|relevant=актуальный|limited=ограниченный|available=доступный|official=официальный
+We need a more ~ solution.|advanced=продвинутый|appropriate=подходящий|complex=сложный|convenient=удобный|creative=творческий|effective=эффективный|efficient=эффективный|flexible=гибкий|practical=практический|suitable=подходящий|permanent=постоянный
+She's very ~.|active=активный|capable=способный|curious=любопытный|honest=честный|independent=независимый|patient=терпеливый|pleasant=приятный|professional=профессиональный|responsible=ответственный|successful=успешный|sensitive=чувствительный|wise=мудрый|ambitious=амбициозный|generous=щедрый|polite=вежливый|rude=грубый|selfish=эгоистичный|stubborn=упрямый|thoughtful=заботливый|careless=небрежный|strict=строгий
+I'm ~ of the risk.|aware=осведомлённый
+Are you ~ about that?|certain=уверенный
+I read the ~ book.|entire=весь
+Everyone has ~ rights.|equal=равный
+We need to discuss this ~ problem.|major=главный|minor=незначительный|local=местный|particular=конкретный|physical=физический|technical=технический|financial=финансовый|medical=медицинский|legal=юридический|global=глобальный|internal=внутренний|external=внешний|serious=серьёзный
+It's a ~ event.|formal=официальный|traditional=традиционный|typical=типичный|social=социальный|regular=регулярный|rare=редкий|daily=ежедневный|voluntary=добровольный|historical=исторический|casual=неформальный
+We have ~ meetings.|frequent=частый|annual=ежегодный|brief=краткий|individual=индивидуальный
+We took our ~ route.|usual=обычный|standard=стандартный|previous=предыдущий
+We tried ~ methods.|various=различные
+It's an ~ day.|ordinary=обычный
+I felt ~ after the meeting.|anxious=тревожный|ashamed=пристыженный|confused=растерянный|embarrassed=смущённый|frustrated=расстроенный|guilty=виноватый|impressed=впечатлённый|insecure=неуверенный|jealous=ревнивый|offended=обиженный|peaceful=спокойный|relieved=испытывающий облегчение|satisfied=удовлетворённый|stressed=напряжённый|uncomfortable=неудобный|upset=расстроенный|disappointed=разочарованный|determined=решительный|exhausted=измученный|grateful=благодарный
+Are you ~ to help?|willing=готовый
+The answer was ~.|obvious=очевидный|negative=отрицательный|positive=положительный
+It's ~ to rain.|likely=вероятный|unlikely=маловероятный
+This is a ~ job.|temporary=временный|difficult=трудный
+The trip was ~.|worthwhile=стоящий|educational=образовательный|emotional=эмоциональный
+I have some ~ with this tool.|familiarity=знакомство
+Do you have an ~?|alternative=альтернатива
+The flowers are ~.|artificial=искусственный
+The offer looks ~.|attractive=привлекательный
+We offer a ~ range of courses.|broad=широкий
+It was a ~ change.|critical=критический|dramatic=резкий|gradual=постепенный|fundamental=фундаментальный
+I need a ~ answer.|detailed=подробный|direct=прямой
+We could see the ~ mountains.|distant=далёкий
+The building is ~.|enormous=огромный|tiny=крошечный|visible=видимый
+What is the ~ price?|exact=точный
+We need an ~ answer.|immediate=немедленный
+Exercise helps my ~ health.|mental=психический
+What's the ~ cost?|overall=общий
+We found a ~ customer.|potential=потенциальный
+This is our ~ goal.|primary=основной
+The road is ~.|rough=неровный|smooth=гладкий
+I grew up in a ~ area.|rural=сельский
+It's an ~ area.|urban=городской
+There was a ~ storm.|severe=сильный
+The problem is ~.|widespread=широко распространённый
+I need more information about the ~.|accessory=аксессуар|application=приложение|area=область|background=фон|brand=бренд|business=бизнес|career=карьера|case=случай|category=категория|center=центр|comment=комментарий|condition=условие|connection=соединение|context=контекст|culture=культура|data=данные|degree=степень|department=отдел|design=дизайн|document=документ|employee=сотрудник|employer=работодатель|equipment=оборудование|expert=эксперт|field=поле|form=форма|function=функция|industry=промышленность|instruction=инструкция|item=предмет|material=материал|member=член|model=модель|network=сеть|organization=организация|owner=владелец|period=период|policy=политика|process=процесс|product=продукт|property=собственность|record=запись|region=регион|request=запрос|resource=ресурс|role=роль|sector=сектор|series=серия|system=система|technology=технология|term=термин|tool=инструмент|trend=тенденция|version=версия|website=веб-сайт|workplace=рабочее место|client=клиент|director=директор|founder=основатель|staff=персонал|workload=рабочая нагрузка|deadline=крайний срок|promotion=повышение
+We found a ~.|clue=подсказка
+I want a good ~.|education=образование
+That's a ~.|fact=факт
+Each ~ has its own style.|generation=поколение
+My friend is an ~.|accountant=бухгалтер|engineer=инженер
+Good ~ saves time.|teamwork=командная работа
+She plans to ~ next year.|resign=увольняться|retire=выходить на пенсию
+We need to ~ a new employee.|hire=нанимать
+Why did they ~ him?|fire=увольнять
+Where can I ~ for this job?|apply=подавать заявление
+Do I ~ for a discount?|qualify=соответствовать требованиям
+How much do you ~?|earn=зарабатывать
+Can you ~ the meeting?|attend=посещать
+I'll ~ the event.|organize=организовывать
+Can you ~ the results?|present=представлять`
+for(let row of extraExamples.split('\n')){
+ let [template,...pairs]=row.split('|')
+ for(let pair of pairs){let [a,b]=pair.split('=');register(a,b,template.replace('~',a))}
+}
+const aliases=`arrange организовывать
+blame обвинять
+cancel отменять
+concentrate сосредоточиваться
+confirm подтверждать
+connect соединять
+describe описывать
+expand расширять(ся)
+explain объяснять
+focus сосредоточиваться
+reduce уменьшать
+replace заменять
+solve решать (проблему)
+suppose предполагать
+conversation беседа
+detail подробность
+evidence доказательство
+view взгляд
+service сервис
+clearly ясно
+roughly приблизительно
+similarly аналогично
+slightly немного
+typically обычно
+somehow каким-то образом
+various разнообразный
+frustrated разочарованный
+relieved почувствовавший облегчение
+satisfied довольный
+stressed испытывающий стресс
+uncomfortable испытывающий дискомфорт
+exhausted измотанный
+relevant относящийся к делу
+worthwhile стоящий усилий
+casual непринуждённый
+severe суровый
+manager руководитель
+property недвижимость
+apply подавать заявку
+qualify подходить
+complete завершать
+deliver доставлять
+prepare готовить`
+for(let row of aliases.split('\n')){
+ let [a,...r]=row.split(' '),sample=lexicon.get(a).find(x=>x.en)
+ register(a,r.join(' '),sample.en)
+}
+for(let row of `treat|лечить|How do you treat a cold?
+support|поддерживать|My parents support my decision.
+yet|ещё|I haven't finished yet.
+rough|приблизительный|Can you give me a rough estimate?
+anywhere|где угодно|We can meet anywhere.
+beyond|за пределами|That is beyond my control.
+within|в пределах|Let's stay within our budget.
+fail|потерпеть неудачу|You can learn a lot even if you fail.
+similar|похожий|Our names are very similar.
+genuine|искренний|She showed genuine interest in my work.
+genuine|подлинный|Is this a genuine signature?`.split('\n'))register(...row.split('|'))
+// Context-specific mini exchanges for terms used in travel and work.
+const conversations=`airport|Самолёт вылетает через два часа. Назови место, куда нужно вызвать такси.|Where are you going?|To the airport, please.
+station|Назови место, где можно сесть на поезд.|Where does the train leave from?|The central station.
+passport|На границе тебя просят предъявить документ для зарубежных поездок.|What do I need to cross the border?|Take your passport.
+luggage|Спроси, где после полёта получить все свои сумки и чемоданы.|Are you ready to leave the airport?|I'm still waiting for my luggage.
+platform|Уточни, с какой железнодорожной платформы отправляется поезд.|Is this our train?|No, ours leaves from platform six.
+flight|Ты звонишь в аэропорт. Как назвать рейс, который задержали?|Why are you still here?|My flight is late.
+reservation|Ты в отеле. Скажи, что бронировал номер заранее.|Can I help you?|I have a reservation under Smith.
+discount|Товар стоит дорого. Спроси, могут ли снизить цену.|Are you a student?|Yes. Can I get a student discount?
+refund|Ты вернул сломанный товар. Попроси вернуть деньги.|Would you like another one?|No, I'd like a refund.
+customer|Как назвать человека, который покупает товар в магазине?|Who is waiting at the till?|A customer needs help.
+salary|На собеседовании уточни размер ежемесячной оплаты труда.|Does the job pay well?|The salary is good.
+interview|Тебя пригласили поговорить о новой работе. Как называется такая встреча?|Why are you wearing a suit?|I have a job interview.
+deadline|Спроси, к какому крайнему сроку нужно сдать проект.|When do we have to finish?|The deadline is Friday.
+meeting|Объясни, что не можешь говорить, потому что сейчас на рабочей встрече.|Can you talk now?|Sorry, I'm in a meeting.
+project|Расскажи о долгосрочной работе, которую делает твоя команда.|What are you working on?|A new project for a client.
+task|Назови одну конкретную задачу из рабочего списка.|Are you finished?|I have one more task.
+manager|Клиент хочет поговорить с руководителем. Кого позовёшь?|Can I speak to someone in charge?|I'll call the manager.
+colleague|Представь человека, который работает вместе с тобой.|Who is Anna?|She's a colleague of mine.
+schedule|Скажи, что нужно проверить расписание перед ответом.|Are you free on Monday?|Let me check my schedule.
+feedback|Попроси коллегу дать отзыв о твоей работе.|How can I help?|Could you give me some feedback?
+skill|Назови навык, который хочешь освоить.|Why take a course?|I want to learn a new skill.
+experience|Скажи работодателю, что у тебя есть опыт работы с клиентами.|Have you worked in a shop?|Yes, I have two years of experience.
+confidence|Скажи, что выступления помогают обрести уверенность в себе.|Why practise speaking?|It gives me confidence.
+goal|Расскажи, какую цель ты поставил на этот год.|Why study every day?|My goal is to speak English at work.
+habit|Скажи, что ежедневное чтение стало привычкой.|Do you still read on the bus?|Yes, it's a habit now.
+advice|Попроси совета о выборе работы.|What do you need?|I need your advice.
+solution|Команда нашла способ справиться с проблемой. Как его назвать?|Is the problem fixed?|Yes, we found a solution.
+mistake|Ты ввёл неверный адрес. Признай, что допустил ошибку.|Is this the right address?|Sorry, I made a mistake.
+device|Телефон и планшет — как назвать каждый из них одним словом?|What do I need for the lesson?|Any device with a screen.
+network|Спроси, как подключиться к местной сети Wi-Fi.|Why are you offline?|I can't find the network.
+website|Покупатель спрашивает, где посмотреть часы работы онлайн.|Where are your opening hours?|On our website.
+version|Спроси, какой выпуск приложения установлен.|Do you need an update?|I already have the latest version.
+feature|Расскажи про новую функцию приложения.|What's new in the app?|There's a new feature for readers.
+data|Тебя спрашивают, что хранится на устройстве. Назови данные.|Where are my notes stored?|All your data stays on this phone.
+request|Вежливо попроси разрешения обратиться с просьбой.|What is it?|Can I make a request?
+opportunity|Появилась возможность поработать за границей. Как её назвать?|Why did you accept the job?|It's a great opportunity to travel.
+recommend|Спроси, какой фильм тебе советуют посмотреть.|What kind of film do you like?|Anything funny. What do you recommend?
+explain|Попроси объяснить непонятное правило.|Do you understand?|Can you explain it again?
+confirm|Попроси отель подтвердить бронирование.|How can I help?|Could you confirm my booking?
+cancel|Ты заболел и не можешь прийти. Попроси отменить встречу.|Can you come tomorrow?|Sorry, I need to cancel our meeting.
+prepare|Скажи, что нужно подготовиться к экзамену.|Can you come out?|I need to prepare for my exam.
+avoid|Объясни, что выехал раньше, чтобы избежать пробок.|Why leave so early?|To avoid the traffic.
+achieve|Скажи, что хочешь достичь своей цели.|Why are you working so hard?|I want to achieve my goal.
+focus|Попроси коллег сосредоточиться на одной задаче.|Where should we start?|Let's focus on the main problem.
+reduce|Предложи сократить расходы.|How can we save money?|We need to reduce our costs.
+discuss|Предложи обсудить план после обеда.|What about the plan?|Let's discuss it after lunch.
+replace|Сломался экран. Спроси, можно ли заменить его.|Can you repair the phone?|We need to replace the screen.
+deliver|Спроси, могут ли привезти заказ домой.|Will you collect the order?|Can you deliver it to my house?
+apply|Скажи, что хочешь подать заявку на вакансию.|Do you like the job?|Yes, I'd like to apply.
+earn|Спроси, сколько друг зарабатывает за час.|What do you want to know?|How much do you earn per hour?
+support|Предложи другу свою поддержку.|What if I fail?|I'll support you either way.
+reliable|Посоветуй машину, которая редко ломается.|Should I buy this car?|Yes, it's very reliable.
+confident|Скажи, что чувствуешь уверенность перед выступлением.|Are you nervous?|No, I feel confident.
+exhausted|Ты очень устал после перелёта. Скажи об этом одним сильным словом.|Want to go for a walk?|No, I'm exhausted.
+grateful|Поблагодари за помощь, сказав, что очень благодарен.|Did that help?|Yes, I'm very grateful.
+temporary|Объясни, что работа только на пару месяцев.|Will you stay there long?|No, it's a temporary job.
+necessary|Спроси, обязательно ли брать паспорт.|Do I need a passport?|Yes, it's necessary.
+immediately|Скажи, что нужно действовать немедленно.|Can we wait until tomorrow?|No, we need to act immediately.
+instead|Предложи заменить кофе чаем.|Do you want coffee?|Can I have tea instead?
+recently|Сообщи, что недавно переехал.|How long have you lived here?|I moved here recently.`
+for(let row of conversations.split('\n')){
+ let [a,situation,question,reply]=row.split('|')
+ for(let x of lexicon.get(a)||[])if(!x.situation&&x.en&&!['программа','приём'].includes(x.b))Object.assign(x,{situation,question,reply})
+}
+
+</script><script>
+const abilities=['Понимание','На слух','Вспоминание','Применение']
+const stages=['Новое','Изучаю','Понимаю','Вспоминаю','Активное']
+const labels={read:'Вспомни перевод',audio:'Что ты слышишь?',recall:'Вспомни по-английски',gap:'Закончи фразу',scene:'Вспомни по ситуации',dialogue:'Ответь собеседнику',contrast:'Выбери слово',error:'Исправь ошибку',own:'Скажи сам',speed:'Быстрый ответ',intro:'Знакомство'}
+const skillFor={read:0,audio:1,recall:2,gap:2,scene:2,dialogue:2,contrast:2,error:2,own:3,speed:2}
+function historyOf(w){return w.attempts||[]}
+function mastery(w){
+ const h=historyOf(w),skills=abilities.map((_,i)=>h.filter(r=>skillFor[r.mode]===i).slice(-5))
+ let scores=skills.map(rows=>rows.length?rows.reduce((s,r)=>s+(r.g>=3&&!r.hint?1:r.g===2 ? .35 : 0),0)/rows.length:0)
+ let level=0
+ if(h.length||B.states['w:'+w.id+':0'])level=1
+ if(scores[0]>=.6&&scores[1]>=.6)level=2
+ if(level===2&&scores[2]>=.65)level=3
+ const independent=skills[3].filter(r=>r.g>=3&&!r.hint)
+ if(level===3&&scores[3]>=.75&&new Set(independent.map(x=>day(x.t))).size>=3&&new Set(independent.map(x=>x.prompt)).size>=2)level=4
+ return {level,scores,skills}
+}
+function wordInfo(w){
+ let data=material(w),s=mastery(w)
+ let content=Array.from(new Set([data.en,data.original,data.reply,w.personal,w.context].filter(Boolean)))
+ modal(w.a,empty(esc(w.b)+' · '+stages[s.level])+listen(()=>w.a)+content.map(t=>line(t,t===data.original?data.ru:'',()=>say(t),'▶')).join('')+
+ (data.phrase?empty(esc(data.phrase))+empty(esc(data.why)):'')+
+ (data.forms?empty(esc(data.forms.join(' · '))):'')+
+ '<details><summary>Мой прогресс</summary>'+abilities.map((a,i)=>row(a,'<small>'+s.skills[i].filter(r=>r.g>=3&&!r.hint).length+' из '+s.skills[i].length+'</small>')).join('')+empty('Самостоятельные ответы за последние пять попыток в каждом навыке. Устная речь оценивается самостоятельно.')+'</details>'+
+ cta('Потренироваться',()=>lesson([], 'mix',[w]))+btn('Изменить',()=>edit(w)))
+}
+function vocabularyStats(){
+ let counts=stages.map(()=>0)
+ for(let w of live())counts[mastery(w).level]++
+ return '<details><summary>Активный словарь · '+counts[4]+' из '+live().length+'</summary>'+stages.map((s,i)=>row(s,'<b>'+counts[i]+'</b>')).join('')+empty('Для активного слова нужны понимание, аудирование, вспоминание и самостоятельные примеры в разных ситуациях минимум в три дня.')+'</details>'
+}
+function optionsFor(w){
+ let d=material(w),all=['read','recall','own','speed']
+ if(!cfg.silent)all.push('audio')
+ if(d.en&&wordPattern(w.a).test(d.en))all.push('gap')
+ if(d.situation)all.push('scene','dialogue')
+ if(d.other)all.push('contrast','error')
+ return all
+}
+function selectMode(w,direction,previous,exclude=[]){
+ let h=historyOf(w),s=mastery(w)
+ let pool=optionsFor(w).filter(x=>x!=='speed'&&!exclude.includes(x))
+ if(direction===0)pool=pool.filter(x=>skillFor[x]<2)
+ if(direction===1)pool=pool.filter(x=>skillFor[x]===2)
+ if(!h.length&&pool.includes('read'))return 'read'
+ if(!pool.length)return direction===0?'read':'recall'
+ function priority(x){
+  let skill=skillFor[x],last=h.filter(r=>r.mode===x).at(-1)
+  return s.scores[skill]+(x===previous ? .55 : 0)+(last?.g>=3 ? .22 : 0)+(last?.ms>12000?-.12:0)+(x===h.at(-1)?.mode ? .9 : 0)+(skill===3&&!s.skills[2].length?2:0)
+ }
+ return shuffle(pool).sort((a,b)=>priority(a)-priority(b))[0]
+}
+function planLesson(source){
+ const byId=new Map(live().map(w=>[w.id,w])),tasks=[],seen=new Set(),second=[]
+ let budget=(cfg.minutes||15)*60
+ let delayed=[]
+ for(let k of source){
+  let w=byId.get(base(k))
+  if(!w)continue
+  if(seen.has(w.id)){second.push(k);continue}
+  let fresh=!B.states[k]&&!historyOf(w).length&&!B.states['w:'+w.id+':0']
+  let cost=fresh?45:24
+  if(budget<cost&&tasks.length)break
+  budget-=cost;seen.add(w.id)
+  if(fresh){tasks.push({w,mode:'intro'});delayed.push({w,k,mode:'read'})}
+  else tasks.push({w,k})
+  if(delayed.length>=3)tasks.push(delayed.shift())
+ }
+ tasks.push(...delayed)
+ for(let k of second){
+  if(budget<24)break
+  tasks.push({w:byId.get(base(k)),k});budget-=24
+ }
+ let words=[...seen].map(i=>byId.get(i))
+ if(words.length&&budget>=24&&!cfg.silent){
+  let w=words.find(w=>historyOf(w).every(x=>x.mode!=='audio'))||words[0]
+  tasks.push({w,mode:'audio',bonus:true});budget-=24
+ }
+ for(let w of words.slice(0,Math.min(5,Math.ceil(words.length/2)))){
+  if(budget<30)break
+  let d=material(w),modes=d.other?['scene','dialogue','contrast','error']:d.situation?['scene','dialogue']:optionsFor(w).includes('gap')?['gap']:[]
+  if(modes.length){tasks.push({w,mode:modes[historyOf(w).filter(x=>modes.includes(x.mode)).length%modes.length],bonus:true});budget-=30}
+ }
+ for(let w of words.sort((a,b)=>mastery(a).scores[3]-mastery(b).scores[3]).slice(0,3)){
+  if(budget<45)break
+  tasks.push({w,mode:'own',bonus:true});budget-=45
+ }
+ for(let i=1;i<tasks.length;i++)if(tasks[i].w===tasks[i-1].w){
+  let index=tasks.findIndex((t,j)=>j>i&&t.w!==tasks[i].w&&t.mode!=='intro'&&tasks.findIndex(a=>a.w===t.w)<i)
+  if(index>i)tasks.splice(i,0,tasks.splice(index,1)[0])
+ }
+ return tasks
+}
+function missionLeft(){
+ let used=live().filter(w=>historyOf(w).some(r=>r.mode==='own'&&day(r.t)===day(now())&&r.g>=3&&!r.hint))
+ return Math.max(0,Math.min(3,live().length)-used.length)
+}
+function practiceHub(){
+ let ws=live(),left=missionLeft()
+ function run(mode){
+  let list=ws.filter(w=>mode==='mix'||optionsFor(w).includes(mode))
+  if(mode==='own')list=list.filter(w=>!left||!historyOf(w).some(r=>r.mode==='own'&&day(r.t)===day(now())&&r.g>=3&&!r.hint))
+  if(!list.length)return starter(mode)
+  lesson([],mode,shuffle(list).slice(0,mode==='own'?left||3:10))
+ }
+ const types=['audio','scene','gap','dialogue','contrast','error','speed','recall']
+ render(row(head('Практика'),btn(ic(7)+' Прогресс',()=>go(6),''))+
+ (ws.length?cta('Свободная практика',()=>run('mix')):cta('Выбрать первые слова',()=>starter('mix')))+
+ line('Неправильные глаголы','Отдельное расписание и статистика',training)+
+ line('Скажи сам',!ws.length?'Свои предложения':left?'Цель на сегодня · осталось '+left:'Цель выполнена',()=>run('own'))+
+ line('Истории','Чтение и вопросы',stories)+
+ '<details><summary>Выбрать упражнение</summary>'+types.map(x=>line(labels[x],x==='audio'&&cfg.silent?'Сейчас без звука':'',()=>{if(x==='audio'&&cfg.silent){cfg.silent=false;save()}run(x)})).join('')+'</details>'+
+ (ws.length?line('Слова для практики','Добавить в словарь',()=>starter('mix')):''),'narrow')
+}
+function starter(mode){
+ const ws=scenes2.split('\n').map(s=>s.split('|'))
+ if(!['error','contrast'].includes(mode))for(let list of lexicon.values()){let x=list.find(x=>x.situation&&!x.other);if(x)ws.push([x.a,x.b])}
+ let missing=ws.filter(([a,b])=>!live().some(w=>norm(w.a)===a&&material(w).situation))
+ if(!missing.length)return modal('Слова для практики',empty('Все слова этой подборки уже есть в словаре.'))
+ modal('Слова для практики',empty('Выбери слова с готовыми сценами и диалогами. Они добавятся в словарь.')+
+ '<div class=choices>'+missing.map(([a,b],i)=>'<label class=line>'+a+' · '+b.split(',')[0]+'<input type=checkbox value="'+i+'" '+(i<5?'checked':'')+'></label>').join('')+'</div>'+
+ cta('Добавить выбранные',async()=>{
+ let list=[...dlg.querySelectorAll('input:checked')].map(x=>{let [a,b]=missing[x.value];return insert(a,b.split(',')[0])})
+ if(!list.length)return alert('Выбери хотя бы одно слово')
+ await save()
+ if(mode==='mix'){go(0);let ids=new Set(list.map(w=>w.id));let q=queue(false,'',i=>ids.has(i));if(q.length)lesson(q);else lesson([],'mix',list)}
+ else lesson([],mode,list)
+ }))
+}
+let closeMic=()=>{},closeMicRecording=()=>{}
+function bindRecorder(){
+ let target=$('#micro'),rec,stream,url,alive=true
+ if(!target||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return
+ function stop(){stream?.getTracks().forEach(t=>t.stop())}
+ closeMic=()=>{if(!alive)return;alive=false;closeMicRecording=()=>{};if(rec?.state==='recording')rec.stop();stop();if(url)URL.revokeObjectURL(url)}
+ function ready(){
+ target.innerHTML=btn(url?'Записать ещё':'Записать голос',async()=>{
+  target.textContent='Доступ к микрофону…'
+  try{
+   stream=await navigator.mediaDevices.getUserMedia({audio:true})
+   if(!alive||document.hidden)return stop()
+   let chunks=[],r=rec=new MediaRecorder(stream)
+   r.ondataavailable=e=>chunks.push(e.data)
+   r.onstop=()=>{stop();if(!alive)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob(chunks,{type:r.mimeType}));ready()}
+   closeMicRecording=()=>{if(r.state==="recording")r.stop()};r.start();target.innerHTML=btn('Остановить',()=>{if(r.state==='recording')r.stop()},'red')
+   setTimeout(()=>{if(r.state==='recording')r.stop()},30000)
+  }catch{stop();target.textContent='Запись недоступна. Можно сказать вслух или написать.'}
+ })
+ if(url){let audio=document.createElement('audio');audio.controls=true;audio.src=url;target.append(audio)}
+ }
+ ready()
+}
+window.addEventListener('pagehide',()=>closeMic())
+document.addEventListener?.('visibilitychange',()=>{if(document.hidden)closeMicRecording()})
+const ownPrompts=['Составь вопрос со словом','Расскажи о себе со словом','Придумай реплику для друга со словом','Составь фразу о завтрашнем дне со словом']
+function lesson(source=[],kind='mix',words=[]){
+ let free=!source.length,start=now(),exit=()=>P===1?collection(group):go(P)
+ let tasks=free?words.map(w=>({w,mode:kind==='mix'?null:kind})):planLesson(source)
+ if(!tasks.length)return starter('mix')
+ let pos=0,steps=[],waiting=new Set(),deadline=start+(cfg.minutes||15)*60000
+ function undo(){
+  let item=steps.pop()
+  if(item.record){
+   let {w,k}=item.task
+   w.attempts=item.previous;w.personal=item.personal
+   if(k){if(item.state)B.states[k]=item.state;else delete B.states[k];B.logs.pop()}
+   if(free)B.practice.words--
+  }
+  pos=item.pos;item.task.undo=true;tasks.length=item.length;waiting=item.waiting;save();show()
+ }
+ function top(){
+  return row(btn('← Выйти',exit,''),'<small>'+Math.min(pos+1,tasks.length)+' / '+tasks.length+'</small>'+ (steps.length?btn('↶ Отмена',undo,''):''))+'<progress value="'+pos+'" max="'+tasks.length+'"></progress>'
+ }
+ function finish(){
+  let answers=steps.filter(s=>s.record),bad=[...new Set(answers.filter(x=>x.record.g<3).map(x=>x.task.w))]
+  let used=[...new Set(answers.map(x=>x.task.w))]
+  let n=used.filter(w=>mastery(w).level===4).length
+  let weak=abilities.map((a,i)=>({a,n:answers.filter(x=>skillFor[x.record.mode]===i&&x.record.g<3).length})).sort((a,b)=>b.n-a.n)[0]
+  let summary=empty((free?'Свободная практика · ':'')+Math.max(1,Math.round((now()-start)/60000))+' мин · Ответов '+answers.length)+empty('Разных слов · '+used.length+'　Сложных · '+bad.length)+(n?empty('Активных в занятии · '+n):'')+(weak.n?empty('Стоит повторить · '+weak.a):'')
+  render(row(btn('← Выйти',exit,''),steps.length?btn('↶ Отмена',undo,''):'')+'<section>'+head('Готово!')+summary+(waiting.size?empty('Забытые слова вернутся в следующих повторениях.'):'')+(used.length?cta('История дня',()=>storyFor(used,finish)):'')+(bad.length?btn('Повторить сложные',()=>lesson([],'mix',bad)):'')+btn('Завершить',exit,'')+'</section>','center session result')
+ }
+ function show(){
+  closeMic()
+  if(!free&&now()<deadline)for(let k of waiting)if(B.states[k]?.due<=now()){tasks.push({w:tasks.find(t=>t.k===k).w,k});waiting.delete(k)}
+  if(pos>=tasks.length||(!free&&now()>=deadline&&steps.some(s=>s.record)&&!tasks[pos]?.undo))return finish()
+  let task=tasks[pos],{w,k}=task,d=material(w)
+  let blocked=tasks.filter(t=>t.w===w&&t!==task&&t.mode).map(t=>t.mode)
+  let mode=task.mode??=selectMode(w,k?+k.split(':')[2]:null,steps.at(-1)?.task.mode,blocked)
+  if(task.bonus&&mode!=='own'&&steps.some(s=>s.task.w===w&&s.task.mode===mode)){
+   let other=optionsFor(w).find(x=>!blocked.includes(x)&&!['speed','own',mode].includes(x))
+   if(other)mode=task.mode=other
+  }
+  if(cfg.silent&&mode==='audio')mode=task.mode='read'
+  let time=now(),hint=0,checked=null,typed='',done=false,answer=w.a
+  let prompt=historyOf(w).filter(x=>x.mode==='own').length%ownPrompts.length
+  let entry={pos,task,state:B.states[k],previous:w.attempts,personal:w.personal,length:tasks.length,waiting:new Set(waiting)}
+  function grade(g){
+   if(done)return
+   done=true
+   if(mode!=='intro'){
+    if(hint)g=Math.min(g,2)
+    if(checked===false)g=1
+    
+    if(mode==='own'&&typed&&(!wordPattern(w.a).test(typed)||norm(typed)===norm(w.a)))g=Math.min(g,2)
+    let t=now()
+    entry.record={t,mode,g,hint,ms:task.ms??t-time,prompt:mode==='own'?prompt:undefined,free,answer:typed.slice(0,200)}
+    w.attempts=[...historyOf(w),entry.record].slice(-100)
+    if(mode==='own'&&g>=3&&typed&&wordPattern(w.a).test(typed))w.personal=typed
+    if(free){B.practice??={};B.practice.words=(B.practice.words||0)+1}
+    if(k){
+     B.logs.push({k,t,g,first:!entry.state,mode})
+     B.states[k]=schedule(entry.state,g,cfg.ret,t)
+     if(g===1)waiting.add(k)
+    }
+    save()
+   }
+   steps.push(entry);pos++;show()
+  }
+  let full=d.en||w.a
+  let sentence=mode==='dialogue'||mode==='contrast'||mode==='error'?d.reply:full
+  let q=({read:w.a,recall:w.b,speed:w.b,scene:d.situation,gap:gapText(full,w.a),dialogue:d.question,contrast:d.question,error:d.question,own:w.a,intro:w.a})[mode]||''
+  let cloze=['dialogue','contrast','error'].includes(mode)
+  let title=mode==='own'?ownPrompts[prompt]:labels[mode]
+  let card='<small>'+esc(title)+'</small>'
+  if(mode==='audio')card+=btn('▶ Слушать',()=>say(full),'hear')+empty('Вспомни смысл услышанного.')+btn('Без звука',()=>{cfg.silent=true;save();task.mode='read';show()},'')
+  else card+='<strong class="'+(q.length>22?'long':'')+'">'+esc(q)+'</strong>'
+  if(mode==='intro')card+=empty(esc(w.b))+(d.en?'<div class=phrase>'+esc(d.en)+'</div>':'')+(d.ru&&d.en===d.original?'<small>'+esc(d.ru)+'</small>':'')
+  if(['read','intro'].includes(mode)&&!cfg.silent)card+=listen(()=>mode==='intro'?full:w.a)
+  if(cloze)card+='<div class=phrase>'+esc(mode==='error'?sentence.replace(wordPattern(w.a),d.other):gapText(sentence,w.a))+'</div>'
+  if(mode==='error')card+=empty('Замени одно неверное слово.')
+  let fill=['gap','dialogue','error','recall','scene','speed'].includes(mode)
+  if(fill)card+='<input id=response lang=en autocomplete=off autocorrect=off autocapitalize=none spellcheck=false placeholder="Введи слово или ответь устно">'
+  if(mode==='own')card+=empty(esc(w.b))+'<textarea id=response rows=2 maxlength=240 placeholder="Напиши фразу или скажи вслух"></textarea>'+(cfg.silent?'':'<div id=micro></div>')
+  if(mode==='contrast')card+=tools(...shuffle([w.a,d.other]).map(x=>btn(esc(x),()=>reveal(x))))
+  if(fill)card+='<div id=hint></div>'+btn('Подсказка',()=>{
+   hint=Math.min(3,hint+1)
+   $('#hint').textContent=hint===3&&d.en?gapText(d.en,w.a):w.a.slice(0,hint)+'·'.repeat(Math.max(0,w.a.length-hint))
+  },'')
+  let next=mode==='intro'?cta('Дальше',()=>grade(0)):mode==='contrast'?btn('Не помню',()=>reveal(''),''):cta(mode==='own'?(d.en?'Сравнить с примером':'Оценить ответ'):fill?'Проверить':'Показать ответ',()=>reveal($('#response')?.value.trim()||''))
+  render(top()+'<section class="study drill">'+card+'</section>'+next,'center session')
+  if(mode==='own')bindRecorder()
+  if(mode==='audio')say(full)
+  if(mode==='recall'||mode==='speed')paintPhoto(w)
+  if(fill)$('#response').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)reveal(val('response'))}
+  function reveal(input){
+   if(done||!$('.drill'))return
+   task.ms=now()-time;typed=input
+   if(mode==='contrast'||(fill&&typed))checked=norm(input).replace(/[.!?]+$/,'')===norm(answer)
+   let info=mode==='own'?(typed?(wordPattern(w.a).test(typed)?'Слово есть. Проверь смысл и грамматику сам.':'Точное слово не найдено. Проверь форму и смысл.'):'Сравни свою фразу с примером.') : checked===true?'Верно':checked===false?'Вариант карточки': 'Сверь ответ'
+   if(mode==='speed')info+=' · '+(task.ms/1000).toFixed(1)+' с'
+   let body='<small>'+info+'</small><strong>'+esc(w.a)+'</strong><div>'+esc(w.b)+'</div>'
+   if(typed&&checked!==true)body+=empty('Твой ответ · '+esc(typed))
+   if(sentence!==w.a)body+='<div class=phrase>'+esc(sentence)+'</div>'
+   if(d.ru&&sentence===d.original)body+='<small>'+esc(d.ru)+'</small>'
+   if(d.why&&(cloze||checked===false))body+=empty(esc(d.why))
+   if(checked===false&&!d.why)body+=empty('Это упражнение проверяет слово из карточки. Другой вариант тоже может подходить.')
+   if(mode==='own'&&sentence===w.a)body+=empty('Готового примера нет. Оцени, удалось ли тебе использовать слово.')
+   if(!cfg.silent)body+=listen(()=>sentence)
+   if(mode==='own'){
+    if($("#micro .red")){closeMicRecording();return toast("Прослушай запись и нажми ещё раз")}
+    let audio=$('#micro audio')
+    closeMicRecording()
+    if(audio)audio.remove()
+    $('.drill').innerHTML=body
+    if(audio)$('.drill').append(audio)
+   }else $('.drill').innerHTML=body
+   $('.drill').classList.remove('pictured')
+   $('.drill').style.backgroundImage=''
+   if(mode==='read'||mode==='audio')paintPhoto(w)
+   $('.drill').scrollTop=0
+   let controls=checked===false&&mode==='contrast'?cta('Повторить позже',()=>grade(1)):checked===false?tools(btn('Повторить позже',()=>grade(1)),btn('Мой вариант подходит',()=>{checked=null;grade(3)})):
+   checked===true?cta(hint?'Дальше · с подсказкой':'Дальше',()=>grade(3)):
+   tools(...['Забыл','Трудно','Знаю','Легко'].slice(0,hint?2:4).map((text,index)=>btn(text,()=>grade(index+1))))
+   m.lastElementChild.outerHTML=controls
+   if(!cfg.silent&&['gap','dialogue','contrast','error'].includes(mode))say(sentence)
+  }
+ }
+ show()
+}
+
+</script><script>
+// Pick a coherent authored scene by recent vocabulary hits, then adapt length.
+const narratives=[
+ ['One more minute','My phone is dead. I need to call my sister. “Can I borrow your charger?” I ask Max. “Of course,” he says.','I only have five minutes before my train leaves. Luckily, that is enough time to send a message.','Actually, my sister is already on the platform. She waves at me as soon as I step out of the café.','What do I ask Max for?','A charger','A ticket','Why do I need my phone?','To call my sister','To buy a bike'],
+ ['A small habit','I want to improve my English. I decide to read on the bus. I start with one page a day.','I never have enough time at home. On the bus, I can read a short story and listen to a song.','I will probably finish my book this month. Actually, the best part is telling my friends about it afterwards.','Where do I read?','On the bus','In the kitchen','What do I want to improve?','My English','My cooking'],
+ ['A table for two','We meet at a café. “Is this table available?” I ask. The waiter smiles and gives us a menu.','I order soup and my friend asks for a sandwich. We share a piece of cake and ask for the bill.','I pay by card and keep the receipt. Outside, we find a quiet place to sit and make plans for next week.','Where do we meet?','At a café','At a bank','Who gives us the menu?','The waiter','A friend'],
+ ['The missing key','I cannot find my key. I look in my bag and check my coat. The key is on the kitchen table!','My brother is at home. I ask him to bring it to the office after lunch.','He agrees, but asks me to remind him in an hour. I set an alarm so that neither of us will forget.','Where is the key?','On the table','In my bag','What do I check?','My coat','My desk'],
+ ['A new job','Mia has a job interview today. She feels nervous. Her friend calls her and offers some advice.','“Remember to give an example when you talk about your skills,” he says. Mia writes a few notes.','During the interview, the manager asks about a difficult project. Mia explains how her team found a solution.','How does Mia feel?','Nervous','Bored','Who calls her?','A friend','Her manager'],
+ ['The last train','We are at the station. Our train leaves soon. “Do not lose your ticket,” I tell Ben.','We run to the wrong platform. A woman helps us find the right one. We just manage to catch the train.','We decide to arrive earlier next time. I never want to miss the last train home.','Where are we?','At the station','At the airport','What must Ben keep safe?','His ticket','His phone'],
+ ['A bike for Sunday','My bike is broken. My neighbour can lend me a bike. I ride to the park with my friends.','We stop at the lake and take a photo. It is warm enough to swim, but I have no towel.','On the way back I buy some bread for my neighbour. It is a small way to say thank you.','Who helps me?','My neighbour','My teacher','Where do I go?','To the park','To the office'],
+ ['Working from home','My laptop is slow today. I need to finish a report. I save the file and call a colleague.','“Can you share your screen?” she asks. We close three programs and try again. It works!','Before the meeting I send an email to my team. We agree to update the software tomorrow.','What is slow?','My laptop','My train','What do I save?','A file','A seat'],
+ ['A rainy morning','It is raining outside. I take my umbrella and walk to the shop. I need milk and bread.','At the corner I see a small dog. It looks cold and wet. I wait with it under a tree.','Its owner arrives a minute later. She is happy to see her dog again and offers to buy me a coffee.','What is the weather like?','Rainy','Sunny','Where am I going?','To the shop','To school'],
+ ['A call from home','My mother calls me. “Can you hear me?” she asks. I go to a quiet room and listen.','She wants to visit me next week. We need to choose a day when we are both free.','We finally agree on Friday. I promise to meet her at the airport and help her carry her suitcase.','Who calls me?','My mother','My boss','Where do I go?','To a quiet room','To a noisy street'],
+ ['A birthday plan','My sister loves music. I want to buy her a concert ticket. It is too expensive.','I cannot afford two tickets, so I ask a friend to help me make a different plan.','We invite a local musician to play in the garden. My sister says it is the best present she has ever had.','What does my sister love?','Music','Sport','What costs too much?','A ticket','A book'],
+ ['A night away','We arrive at a hotel. Our room is small but clean. There is a big mirror by the door.','I put my bag on the chair and open the window. We can see the sea and a beautiful beach.','We decide to stay an extra night. Fortunately, the room is available and the price includes breakfast.','Where do we stay?','At a hotel','At a farm','What is by the door?','A mirror','A table']
+]
+function storyText(i,l){return narratives[i].slice(1,l===0?2:l===1?3:4).join(' ')}
+function storyFor(words,exit=practiceHub){
+ let l=level(),ranks=narratives.map((_,i)=>{
+  let text=storyText(i,l),hits=words.filter(w=>wordPattern(w.a).test(text))
+  return {i,l,hits:hits.map(w=>w.a),t:now()}
+ })
+ let pick=ranks.sort((a,b)=>b.hits.length-a.hits.length||((B.stories||[]).find(x=>x.i===a.i)?.t||0)-((B.stories||[]).find(x=>x.i===b.i)?.t||0))[0]
+ B.stories=[pick,...(B.stories||[]).filter(s=>s.i!==pick.i)].slice(0,12);save()
+ openStory(pick,exit)
+}
+function stories(){
+ let recent=live().filter(w=>historyOf(w).length||B.states['w:'+w.id+':0']).sort((a,b)=>(historyOf(b).at(-1)?.t||0)-(historyOf(a).at(-1)?.t||0)).slice(0,30)
+ render(back(()=>go(P))+head('Истории')+cta('Подобрать историю',()=>storyFor(recent,stories))+(B.stories||[]).map(s=>line(narratives[s.i][0],s.hits.join(' · ')||'Для чтения',()=>openStory(s,stories))).join(''),'narrow')
+}
+function openStory(s,exit){
+ let data=narratives[s.i],text=storyText(s.i,s.l)
+ function question(index){
+  if(index>7)return modal('Своими словами',empty('Перескажи историю. '+(s.hits.length?'Попробуй использовать '+esc(s.hits.join(', '))+'.':''))+cta('Готово',exit))
+  let correct=data[index+1]
+  function answer(v){modal(v===correct?'Верно':'Сверь ответ',empty(data[index])+head(correct)+empty(data[1])+cta(index===4?'Дальше':'Пересказать',()=>question(index+3)))}
+  modal(data[index],shuffle(data.slice(index+1,index+3)).map(x=>line(x,'',()=>answer(x))).join(''))
+ }
+ function paint(){
+  let article=$('.reader')
+  let spans=[...article.querySelectorAll('span')]
+  for(let a of s.hits){
+   let parts=norm(a).split(/\s+/)
+   spans.forEach((span,i)=>{if(parts.every((part,k)=>norm(spans[i+k]?.textContent||'')===part))spans.slice(i,i+parts.length).forEach(x=>x.classList.add('learned'))})
+  }
+ }
+ render(row(back(exit),btn('Вопросы',()=>question(4)))+head(data[0])+empty(s.hits.length?'Из занятия · '+esc(s.hits.join(', ')):'История для чтения')+tools(btn('Слушать',()=>say(text)),btn('Скрыть текст',()=>{let el=$('.reader');el.hidden=!el.hidden;$('.story .tools button:nth-child(2)').textContent=el.hidden?'Показать текст':'Скрыть текст'}),s.hits.length?btn('Выделение',()=>m.classList.toggle('noMark')):'')+passage(text),'narrow story')
+ paint();bindText()
+}
+
+</script><script>start()</script></html>
